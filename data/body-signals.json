@@ -319,31 +319,79 @@
       "sourceUrl": "https://www.petmd.com/dog/general-health/dog-sleeping-positions-and-what-they-mean"
     }
   ],
-  "exceptions": [
+  "breedTraits": [
     {
-      "title": "꼬리가 짧거나 없는 경우",
-      "desc": "꼬리 신호 대신 엉덩이 움직임, 몸의 긴장도, 귀와 시선을 함께 보세요.",
-      "source": "San Francisco SPCA, Body Language",
-      "sourceUrl": "https://www.sfspca.org/resource/body-language/",
-      "reviewedAt": "2026-12-31"
-    },
-    {
-      "title": "귀가 늘어지거나 털에 가려진 경우",
-      "desc": "귀 위치가 잘 안 보이면 머리 방향, 시선, 몸 자세로 판단하세요.",
-      "source": "San Francisco SPCA, Body Language",
-      "sourceUrl": "https://www.sfspca.org/resource/body-language/",
-      "reviewedAt": "2026-12-31"
-    },
-    {
-      "title": "단두종(코가 짧은 견종)",
-      "desc": "숨소리와 코골이가 평소에도 있을 수 있어요. 평소와 달라진 변화가 기준이에요.",
+      "title": "코가 짧아요",
+      "chip": "코가 짧아요",
+      "examples": "프렌치불독·퍼그·시추 · 단두종",
+      "desc": "코골이·헐떡임·역재채기처럼 숨소리가 평소에도 두드러질 수 있어요. 소리 자체만으로 흥분이나 이상을 단정하기 어려워요.",
+      "watch": "평소보다 숨소리가 심해졌는지, 호흡이 힘들어 보이는지, 활동량과 식욕이 달라졌는지 비교하세요.",
       "source": "VCA Animal Hospitals, Brachycephalic Airway Syndrome in Dogs",
       "sourceUrl": "https://vcahospitals.com/know-your-pet/brachycephalic-airway-syndrome",
       "reviewedAt": "2026-12-31"
     },
     {
+      "title": "꼬리가 짧아요",
+      "chip": "꼬리가 짧아요",
+      "examples": "웰시코기·프렌치불독",
+      "desc": "꼬리 높이와 흔들림의 폭을 읽기 어려워, 꼬리만으로 반가움·긴장·경계를 구분하기 어려워요.",
+      "watch": "엉덩이와 몸 전체의 움직임, 몸의 긴장도, 귀와 시선을 함께 보세요.",
+      "source": "San Francisco SPCA, Body Language",
+      "sourceUrl": "https://www.sfspca.org/resource/body-language/",
+      "reviewedAt": "2026-12-31"
+    },
+    {
+      "title": "귀가 늘어졌어요",
+      "chip": "귀가 늘어졌어요",
+      "examples": "코카스파니엘·비글",
+      "desc": "귀가 늘어지거나 털에 가려지면 귀 방향의 작은 변화가 잘 보이지 않아요.",
+      "watch": "머리 방향, 시선, 입 모양과 몸 자세를 함께 보세요.",
+      "source": "San Francisco SPCA, Body Language",
+      "sourceUrl": "https://www.sfspca.org/resource/body-language/",
+      "reviewedAt": "2026-12-31"
+    },
+    {
+      "title": "소형견",
+      "chip": "소형견",
+      "examples": "말티즈·포메라니안·치와와",
+      "desc": "몸집이 작으면 소리가 높게 들릴 수 있고, 낯선 사람이나 다른 개에게 짖는 모습이 더 자주 보일 수 있어요. 음높이만으로 불안을 단정하지 마세요.",
+      "watch": "짖음이 시작된 상황, 반복 간격, 몸이 느슨한지 굳었는지, 평소와 달라졌는지를 보세요.",
+      "source": "AKC, Why Small Dogs Behave Differently Than Large Dogs",
+      "sourceUrl": "https://www.akc.org/expert-advice/lifestyle/why-small-dogs-behave-differently-than-large-dogs/",
+      "reviewedAt": "2026-12-31"
+    },
+    {
+      "title": "하운드",
+      "chip": "하운드",
+      "examples": "비글·바셋하운드",
+      "desc": "냄새를 따라가며 길게 울리는 베이잉이나 하울링이 다른 견종보다 자주 나올 수 있어요. 소리만으로 분리불안을 단정하기 어려워요.",
+      "watch": "냄새나 동물을 발견한 상황인지, 혼자 있을 때만 반복되는지, 몸 긴장과 평소와의 차이를 보세요.",
+      "source": "AKC, Get to Know the Scenthounds",
+      "sourceUrl": "https://www.akc.org/expert-advice/dog-breeds/meet-scenthounds/",
+      "reviewedAt": "2026-12-31"
+    },
+    {
+      "title": "목양·사냥견",
+      "chip": "목양·사냥견",
+      "examples": "보더콜리·리트리버",
+      "desc": "움직이는 대상을 응시하고 낮게 다가가거나 쫓는 행동이 본능적으로 강하게 나올 수 있어요. 고정 응시만으로 공격성을 단정하기 어려워요.",
+      "watch": "몸이 굳어 멈췄는지, 대상과의 거리, 부르면 시선을 돌릴 수 있는지, 물건이나 자리를 지키는 상황인지 보세요.",
+      "source": "AKC, Why Does My Dog Herd My Kids?",
+      "sourceUrl": "https://www.akc.org/expert-advice/advice/why-does-my-dog-herd-my-kids/",
+      "sourceLinks": [
+        {
+          "label": "AKC, Why Is My Dog Fascinated By Birds, Squirrels, and Other Critters?",
+          "url": "https://www.akc.org/expert-advice/advice/why-is-my-dog-fascinated-by-critters/"
+        }
+      ],
+      "reviewedAt": "2026-12-31"
+    },
+    {
       "title": "노령견",
-      "desc": "시력·청력 저하로 반응이 늦을 수 있어요. 밤 서성임·수면 변화는 건강 체크도 확인하세요.",
+      "chip": "노령견",
+      "examples": "나이가 든 모든 견종",
+      "desc": "시력·청력 저하로 반응이 늦거나, 밤 서성임과 수면 패턴 변화가 나타날 수 있어요. 젊은 개와 같은 기준으로 반응 속도를 판단하지 마세요.",
+      "watch": "평소와 달라진 시점, 밤 서성임·식욕·활동량·화장실 습관 변화를 기록하고 건강 체크도 확인하세요.",
       "source": "AKC, Recognizing Behavioral Changes in Senior Dogs",
       "sourceUrl": "https://www.akc.org/expert-advice/health/recognizing-behavioral-changes-in-senior-dogs/",
       "reviewedAt": "2026-12-31"
