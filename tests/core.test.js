@@ -158,7 +158,7 @@ check('v2-16 중독 방금 먹음 → 지금 응급', h.grade === '지금 응급
 check('v2-16b 중독 기록 4가지·안심 문구 없음', flow('poisoning').notes.join(' ').includes('종류') && !allText.includes('대부분 생존'));
 
 check('v2 금지 항목 없음', !allText.includes('항문낭을 짜') && !allText.includes('굶기') && !allText.includes('이온음료'));
-check('v2 헤더·SW 버전', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v2') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v2.1'"));
+check('헤더·SW 버전은 v4로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v4') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v4'"));
 
 const toxic = JSON.parse(fs.readFileSync(path.join(root, 'data/toxic-foods.json'), 'utf8'));
 check('v2-16c 금지 음식 목록 16종 존재', toxic.items.length === 16 && ['chocolate', 'xylitol', 'grapes', 'allium', 'macadamia', 'alcohol', 'caffeine', 'cooked-bones', 'corn-cob', 'yeast-dough', 'moldy-food', 'salt', 'nutmeg', 'fruit-pits', 'raw-salmon', 'avocado'].every(id => toxic.items.some(f => f.id === id)));
@@ -173,6 +173,97 @@ const toxicText = JSON.stringify(toxic) + JSON.stringify(flow('poisoning'));
 check('v2-16i 안전량 판정 문구 없음', !/괜찮은 양|이 정도면 괜찮|조금이면 괜찮|먹어도 괜찮/.test(toxicText) && toxicText.includes('안전한 양을 이 앱에서 판정하지'));
 check('v2-16j 구토 유도 금지·증상 전 전화 안내', toxicText.includes('구토 유도는 수의사 지시 없이') && toxicText.includes('증상이 아직 없어도 기다리지 말고 바로 전화'));
 check('v2-16k 건강 탭 금지 음식 섹션', appJs.includes('절대 먹으면 안 되는 음식') && appJs.includes('먹고 나서 병원에 가야 하는 증상'));
+
+
+/* v3: 음원 13종 + 접힘 출처 + 종합 해석 확장 + 이름/아이콘 + History */
+const audioSounds = sounds.filter(s => s.audio);
+check('v3 음원 13종 이상', audioSounds.length === 13);
+check('v3 음원 파일 존재·연결', audioSounds.every(s => fs.existsSync(path.join(root, s.audio.src))));
+const audioTotal = audioSounds.reduce((sum,s) => sum + fs.statSync(path.join(root, s.audio.src)).size, 0);
+check('v3 음원 총 용량 5MB 이하', audioTotal <= 5 * 1024 * 1024);
+check('v3 음원 제작자·제목·라이선스·원본·맥락·수정 기록', audioSounds.every(s =>
+  s.audio.creator && s.audio.title && s.audio.license === 'CC0 1.0' && s.audio.sourceUrl.startsWith('https://freesound.org/') &&
+  s.audio.context && s.audio.modifications.includes('구간 자르기')));
+check('v3 음원 없는 카드 7종도 도식 유지', sounds.filter(s => !s.audio).length === 7 && sounds.every(s => s.rhythm && s.onomatopoeia));
+const swJs = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+check('v3 SW 오프라인 캐시에 음원 전수 포함', audioSounds.every(s => swJs.includes("'" + s.audio.src + "'")));
+check('v3 재생/정지·다른 카드 정지·재생 중 표시 코드', appJs.includes('function toggleAudio') && appJs.includes('stopAudio();') && appJs.includes('■ 정지') && appJs.includes('aria-pressed'));
+check('v3 작은 볼륨·스트레스 중단·iOS 무음 안내 유지', appJs.includes('작은 볼륨') && appJs.includes('재생을 중단') && appJs.includes('무음 모드'));
+
+check('v3 동작 카드 28종+예외 4종 출처 데이터 전수', body.items.length === 28 && body.exceptions.length === 4 &&
+  body.items.concat(body.exceptions).every(b => b.source && b.reviewedAt && ('sourceUrl' in b)));
+check('v3 동작 출처 링크 31종+미확인 1종 명시', body.items.concat(body.exceptions).filter(b => b.sourceUrl).length === 31 &&
+  body.items.some(b => b.id === 'sleep-superman' && b.source === '출처 미확인'));
+check('v3 소리·건강 출처 데이터 전수', sounds.every(s => s.source && s.sourceUrl && s.reviewedAt) && health.every(f => f.source && f.reviewedAt && ('sourceUrl' in f)));
+check('v3 접힘 출처 UI 전 화면 적용', appJs.includes('details class="source-fold"') && appJs.includes('<summary>출처</summary>') &&
+  (appJs.match(/sourceFold\(/g) || []).length >= 8);
+
+check('v3 종합 해석 신호16·상황20·단서9·해석63', Core.WHY_META.signalCount === 16 && Core.WHY_META.contextCount === 20 &&
+  Core.WHY_META.clueCount === 9 && Core.WHY_META.interpretationCount === 63);
+const allSignals = Core.WHY_SIGNAL_GROUPS.flatMap(g => g.signals.map(x => x[0]));
+check('v3 새 신호 10종 전수 해석 3개 반환', ['licking','paw','follow','hide','pace','belly','bring','headTilt','shakeOff','yawnLip']
+  .every(id => Core.INTERPRETATIONS[id].length >= 3 && Core.interpretWhy(id,'unknown',{}).ranked.length === 3));
+check('v3 모든 신호 해석 반환', allSignals.every(id => Core.interpretWhy(id,'loose',{}).ranked.length === 3));
+function scoreMap(signal, extra) {
+  const out = {};
+  // ranked는 상위 3개만 반환하므로 전체 규칙 점수는 interpretWhy 결과와 별도로 태그 가중치 반영을 확인한다.
+  Core.interpretWhy(signal,'unknown',extra).ranked.forEach(x => { out[x.id] = x.score; });
+  return out;
+}
+function anyScoreChange(extra) {
+  return allSignals.some(signal => {
+    const a = scoreMap(signal, {}), b = scoreMap(signal, extra);
+    return Object.keys(b).some(id => a[id] !== b[id]) || Object.keys(a).join() !== Object.keys(b).join();
+  });
+}
+const newContexts = ['walkPrep','homecoming','leavingPrep','meal','bedtime','guest','child','vetGroom','car','care','newHome','catBird'];
+check('v3 새 상황 12종 전수 점수 반영', newContexts.every(c => anyScoreChange({context:c})));
+check('v3 새 단서 6종 전수 점수 반영',
+  ['different','repeated','resourceGuard','environmentChange','senior'].every(c => anyScoreChange({[c]:true})) &&
+  anyScoreChange({avoidance:'cannot'}) && anyScoreChange({avoidance:'can'}));
+r = Core.interpretWhy('licking','crouched',{context:'meal',different:true,repeated:true});
+check('v3 핥기 의료 원인 우선+건강 연결', r.ranked[0].id === 'medical-gi' && r.healthFirst && r.healthLinks.some(h => h.flowId === 'paw-licking'));
+r = Core.interpretWhy('headTilt','stiff',{repeated:true,painTouch:true});
+check('v3 갸우뚱 지속 시 귀 건강 연결', r.healthLinks.some(h => h.flowId === 'ear') && r.healthWarning.includes('귀·전정'));
+r = Core.interpretWhy('belly','crouched',{context:'guest',avoidance:'cannot'});
+check('v3 배 보이기 불안 구분', r.ranked[0].id === 'appeasement');
+r = Core.interpretWhy('paw','loose',{context:'meal'});
+check('v3 앞발 치기 단정 없는 요구 해석', r.ranked[0].id === 'need-attention' && r.ranked.every(x => x.fit && x.unfit && x.do && x.dont));
+const whySummary = Core.buildWhySummary(
+  {signal:'pace',tension:'stiff',context:'bedtime',different:true,senior:true,avoidance:'cannot'},
+  Core.interpretWhy('pace','stiff',{context:'bedtime',different:true,senior:true,avoidance:'cannot'}),
+  new Date(2026,11,31,18,0));
+check('v3 종합 해석 기록 요약 저장 형식', whySummary.includes('[멍포네 종합 해석 기록]') && whySummary.includes('신호: 서성임') &&
+  whySummary.includes('건강 체크 연결') && appJs.includes("title: '종합 해석'") && appJs.includes('종합 해석 기록 저장'));
+check('v3 종합 해석 그룹핑·첫 화면 2입력 유지', appJs.includes('signal-fold') && appJs.includes('WHY_SIGNAL_GROUPS') && appJs.includes('신호와 몸 긴장도 두 가지'));
+
+const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+check('v3 메뉴명 종합 해석·옛 이름 없음', indexHtml.includes('aria-label="종합 해석"') && indexHtml.includes('<span>종합 해석</span>') &&
+  !indexHtml.includes('왜 이래') && !appJs.includes('왜 이래'));
+check('v3 하단 B안 SVG 아이콘·문자 기호 제거', (indexHtml.match(/<svg viewBox="0 0 24 24"/g) || []).length === 4 &&
+  indexHtml.includes('ellipse cx="5.2"') && indexHtml.includes('m12 3 9 4.5') && indexHtml.includes('M12 3 5 5.5') &&
+  !indexHtml.includes('<b>◐</b>') && !indexHtml.includes('<b>?</b>') && !indexHtml.includes('<b>＋</b>'));
+check('v3 하단 선택 캐러멜·라벨 줄바꿈 방지', indexHtml.includes('nav button.on svg{color:#B96F24}') && indexHtml.includes('white-space:nowrap'));
+
+/* popstate 시뮬레이션 */
+const histSound = {app:'meongpone',tab:'sound',flowId:null,hasResult:false,depth:0,detail:null};
+const histWhy = {app:'meongpone',tab:'why',flowId:null,hasResult:false,depth:1,detail:null};
+const histHealth = {app:'meongpone',tab:'health',flowId:null,hasResult:false,depth:2,detail:null};
+const histFlow = {app:'meongpone',tab:'health',flowId:'cough',hasResult:false,depth:3,detail:null};
+const histDetail = Object.assign({}, histFlow, {depth:4,detail:'details-health-0-source-fold'});
+check('v3 popstate 탭 복귀', Core.historyAction(histWhy,histSound) === 'restore');
+check('v3 popstate 건강 상세에서 목록 복귀', Core.historyAction(histFlow,histHealth) === 'restore');
+check('v3 popstate 접힘 상세 먼저 닫기', Core.historyAction(histDetail,histFlow) === 'close-detail');
+check('v3 popstate 첫 화면 히스토리 소진 시 기본 동작', Core.historyAction(histSound,null) === 'exit' && appJs.includes("if (action === 'exit') return;"));
+check('v3 History API·같은 탭 재선택 비누적·스크롤 복원 코드', appJs.includes('history.pushState') && appJs.includes("window.addEventListener('popstate'") &&
+  appJs.includes("if (state.tab === tab && !state.flowId) return;") && appJs.includes('target.scrollY'));
+check('v3 iOS 스와이프 차단 코드 없음', !appJs.includes('preventDefault') && !indexHtml.includes('touch-action:none'));
+
+check('v4 검색창·검색 상태·필터 제거', !appJs.includes('soundSearch') && !appJs.includes('bodySearch') &&
+  !appJs.includes('healthSearch') && !appJs.includes('soundQuery') && !appJs.includes('bodyQuery') &&
+  !appJs.includes('healthQuery') && !indexHtml.includes('class="search"') && !indexHtml.includes('.search{'));
+check('v4 버전 표시·캐시', indexHtml.includes('<div class="ver">v4</div>') &&
+  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v4';"));
 
 console.log(`\n${pass}/${pass + fail} 통과` + (fail ? `, ${fail} 실패` : ''));
 process.exit(fail ? 1 : 0);
