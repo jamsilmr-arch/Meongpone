@@ -51,7 +51,7 @@
       app: 'meongpone', tab: state.tab, flowId: state.flowId, hasResult: !!state.result,
       answers: Object.assign({}, state.answers), result: state.result,
       openSound: state.openSound, why: Object.assign({}, state.why),
-      soundCat: state.soundCat, scrollY: window.scrollY || 0,
+      soundCat: state.soundCat, bodyCat: state.bodyCat, changeMarks: state.changeMarks.slice(), scrollY: window.scrollY || 0,
       depth: currentHistory ? (currentHistory.depth || 0) : 0, detail: detail || null,
     };
   }
@@ -110,6 +110,8 @@
     state.openSound = target.openSound || null;
     if (target.why) state.why = Object.assign(state.why, target.why);
     state.soundCat = target.soundCat || '전체';
+    state.bodyCat = target.bodyCat || '전체';
+    state.changeMarks = target.changeMarks || [];
     document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
     currentHistory = target;
     renderCurrent(target.scrollY || 0);
@@ -143,7 +145,7 @@
   let DATA = { sounds: [], body: [], exceptions: [], health: [], toxicFoods: [], hospitalSymptoms: [], toxicSource: '', toxicReviewedAt: '', toxicSourceUrl: null };
   const state = {
     tab: 'sound',
-    soundCat: '전체', openSound: null,
+    soundCat: '전체', bodyCat: '전체', openSound: null,
     why: { signal: null, tension: null, context: 'none', sudden: false, painTouch: false, appetiteChange: false, different: false, repeated: false, avoidance: null, resourceGuard: false, environmentChange: false, senior: false },
     flowId: null, answers: {}, result: null, changeMarks: [],
   };
@@ -154,6 +156,18 @@
     try { return JSON.parse(localStorage.getItem(REC_KEY) || '[]'); } catch (e) { return []; }
   }
   function saveRecords(list) { localStorage.setItem(REC_KEY, JSON.stringify(list)); }
+  function addRecord(type, title, body) {
+    const list = loadRecords();
+    list.unshift({ id: Date.now(), type: type, title: title, body: body, at: new Date().toISOString() });
+    saveRecords(list);
+    toast('내 기록에 저장했어요');
+  }
+  function formatRecordTime(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    const pad = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
 
   async function copyText(text) {
     try { await navigator.clipboard.writeText(text); toast('병원용 요약을 복사했어요'); }
@@ -210,12 +224,16 @@
 
   /* ---------- 동작 ---------- */
   function renderBody() {
-    const parts = [...new Set(DATA.body.map(b => b.part))];
-    let html = '<h1>동작 사전</h1><div class="desc">한 가지 동작만으로 단정하지 말고, 신호 조합으로 읽어보세요.</div>';
+    const cats = ['전체', '귀', '꼬리', '눈·입', '자세', '대표 조합', '수면 자세']
+      .filter(c => c === '전체' || DATA.body.some(b => b.part === c));
+    if (!cats.includes(state.bodyCat)) state.bodyCat = '전체';
+    const parts = cats.slice(1).filter(part => state.bodyCat === '전체' || part === state.bodyCat);
+    let html = '<h1>동작 사전</h1><div class="desc">한 가지 동작만으로 단정하지 말고, 신호 조합으로 읽어보세요.</div>' +
+      '<div class="chips">' + cats.map(c => '<button class="chip' + (c === state.bodyCat ? ' on' : '') + '" data-body-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>';
     parts.forEach(part => {
       const list = DATA.body.filter(b => b.part === part);
       if (!list.length) return;
-      html += '<div class="group-title">' + esc(part) + '</div>';
+      if (state.bodyCat === '전체') html += '<div class="group-title">' + esc(part) + '</div>';
       list.forEach(b => {
         html += '<div class="card"><h3>' + esc(b.name) + '</h3><p>' + esc(b.desc) + '</p>' +
           '<div class="detail"><div><b>흔한 의미</b> · ' + esc(b.meaning) + '</div>' +
@@ -224,11 +242,18 @@
           '</div>' + sourceFold(b.source, b.reviewedAt, b.sourceUrl) + '</div>';
       });
     });
-    html += '<div class="group-title">신체 특성 예외</div>';
-    DATA.exceptions.forEach(e => {
-      html += '<div class="card"><h3>' + esc(e.title) + '</h3><p>' + esc(e.desc) + '</p>' + sourceFold(e.source, e.reviewedAt, e.sourceUrl) + '</div>';
-    });
+    if (state.bodyCat === '전체') {
+      html += '<div class="group-title">신체 특성 예외</div>';
+      DATA.exceptions.forEach(e => {
+        html += '<div class="card"><h3>' + esc(e.title) + '</h3><p>' + esc(e.desc) + '</p>' + sourceFold(e.source, e.reviewedAt, e.sourceUrl) + '</div>';
+      });
+    }
     main.innerHTML = html;
+    main.querySelectorAll('[data-body-cat]').forEach(b => b.onclick = () => {
+      if (state.bodyCat === b.dataset.bodyCat) return;
+      state.bodyCat = b.dataset.bodyCat;
+      renderBody(); pushHistory(); window.scrollTo(0, 0);
+    });
     enhanceDetails();
   }
 
@@ -272,7 +297,7 @@
         Core.WHY_CLUES.map(([id, label]) => '<button class="opt' + (w[id] ? ' on' : '') + '" data-toggle="' + id + '">' + label + '</button>').join('') +
         Core.WHY_AVOIDANCE.map(([id, label]) => '<button class="opt' + (w.avoidance === id ? ' on' : '') + '" data-avoidance="' + id + '">' + label + '</button>').join('') +
         '</div></details>' +
-        '<div class="actions"><button class="primary" id="saveWhyRecord">종합 해석 기록 저장</button></div>' +
+        '<div class="actions"><button class="secondary" id="saveWhyRecord">기록 저장</button></div>' +
         sourceFold('AKC, Deciphering What Different Dog Sounds Mean; San Francisco SPCA, Body Language; VCA Animal Hospitals, Why do dogs tilt their heads?; Bécuwe-Bonnet et al. 2012', '2026-12-31', 'https://www.akc.org/expert-advice/advice/canine-communication-deciphering-different-dog-sounds/',
           '<br><a href="https://www.sfspca.org/resource/body-language/" target="_blank" rel="noopener noreferrer">SF SPCA 원본 링크</a> · <a href="https://vcahospitals.com/resources/behavior-dog/why-do-dogs-tilt-their-heads" target="_blank" rel="noopener noreferrer">VCA 원본 링크</a> · <a href="https://doi.org/10.1016/j.jveb.2011.07.003" target="_blank" rel="noopener noreferrer">핥기 연구 DOI</a>') +
         '</div>';
@@ -284,15 +309,16 @@
     main.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => { const k = b.dataset.toggle; w[k] = !w[k]; renderWhy(); });
     main.querySelectorAll('[data-avoidance]').forEach(b => b.onclick = () => { w.avoidance = w.avoidance === b.dataset.avoidance ? null : b.dataset.avoidance; renderWhy(); });
     main.querySelectorAll('[data-health-flow]').forEach(b => b.onclick = () => openHealthFromWhy(b.dataset.healthFlow));
-    const save = document.getElementById('saveWhyRecord');
-    if (save) save.onclick = () => {
-      const result = Core.interpretWhy(w.signal, w.tension, w);
-      const summary = Core.buildWhySummary(w, result, new Date());
-      const list = loadRecords();
-      const now = new Date(); const pad = n => String(n).padStart(2, '0');
-      const when = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
-      list.unshift({ title: '종합 해석', grade: result.ranked[0].title, when: when, summary: summary });
-      saveRecords(list); toast('종합 해석 기록을 이 기기에 저장했어요');
+    const saveWhyBtn = document.getElementById('saveWhyRecord');
+    if (saveWhyBtn) saveWhyBtn.onclick = () => {
+      const r = Core.interpretWhy(w.signal, w.tension, w);
+      const signalLabel = (Core.WHY_SIGNAL_GROUPS.flatMap(g => g.signals).find(x => x[0] === w.signal) || [])[1] || w.signal;
+      const tensionLabel = (TENSIONS.find(x => x[0] === w.tension) || [])[1] || w.tension;
+      const contextLabel = (Core.WHY_CONTEXTS.find(x => x[0] === w.context) || [])[1] || '';
+      const clues = Core.WHY_CLUES.filter(c => w[c[0]]).map(c => c[1])
+        .concat(w.avoidance ? [(Core.WHY_AVOIDANCE.find(x => x[0] === w.avoidance) || [])[1]].filter(Boolean) : []);
+      addRecord('종합 해석', r.ranked[0].title,
+        Core.buildWhySummary({ signalLabel: signalLabel, tensionLabel: tensionLabel, contextLabel: contextLabel, clues: clues }, r, new Date()));
     };
     enhanceDetails();
   }
@@ -319,7 +345,7 @@
     const foods = DATA.toxicFoods;
     if (foods.length) {
       html += '<div class="group-title">절대 먹으면 안 되는 음식</div>' +
-        '<div class="notice">먹었다면 종류·양·먹은 시간·체중을 기록해 병원에 전화하세요. 안전한 양은 이 앱에서 판정하지 않아요. 구토 유도는 수의사 지시 없이 하지 마세요. 자일리톨·포도·초콜릿 등은 증상이 아직 없어도 기다리지 말고 바로 전화 상담하세요.</div>' +
+        '<div class="notice">먹었다면 종류·양·먹은 시간·체중을 확인해 병원에 전화하세요. 안전한 양은 이 앱에서 판정하지 않아요. 구토 유도는 수의사 지시 없이 하지 마세요. 자일리톨·포도·초콜릿 등은 증상이 아직 없어도 기다리지 말고 바로 전화 상담하세요.</div>' +
         foods.map(f => '<details class="card"><summary><b>' + esc(f.name) + '</b> <span class="tag">' + esc(f.level) + '</span></summary>' +
           '<p><b>왜 위험한가요</b><br>' + esc(f.why) + '</p>' +
           '<p><b>나타날 수 있는 증상</b><br>' + esc(f.symptoms) + '</p>' +
@@ -331,21 +357,23 @@
         '<div class="actions"><button class="primary" data-flow="poisoning">중독 상세 체크 열기</button></div>' +
         sourceFold(DATA.toxicSource, DATA.toxicReviewedAt, DATA.toxicSourceUrl) + '</div>';
     }
-    const CHANGE_MARKS = ['갑자기 조용해짐', '밥을 남김', '걷는 모습이 달라짐', '잠자리·수면이 달라짐', '반응이 둔해짐', '숨는 시간이 늘음'];
+    const CHANGE_MARKS = ['갑자기 조용해짐', '밥을 남김', '걷는 모습이 달라짐', '잠자는 시간이 달라짐', '물을 더 마심', '화장실 횟수가 달라짐'];
     html += '<div class="group-title">평소와 달라짐 기록</div>' +
-      '<div class="card"><p>평소와 달라진 점을 골라 기록해두면 진료에 도움이 돼요. 병원에서는 긴장해서 증상이 안 보일 수 있으니, 집에서 찍은 짧은 영상도 함께 보여주세요. 단, 응급 신호가 있으면 기록보다 병원이 먼저예요.</p>' +
-      '<div class="chips" style="margin-top:11px">' + CHANGE_MARKS.map(m => '<button class="chip' + (state.changeMarks.includes(m) ? ' on' : '') + '" data-change="' + esc(m) + '">' + esc(m) + '</button>').join('') + '</div>' +
-      '<div class="actions"><button class="primary" id="saveChange">달라짐 기록 저장</button></div></div>';
+      '<div class="card"><p>평소와 달라진 모습이 보이면 골라서 기록으로 남겨보세요. 병원에서는 긴장해서 증상이 안 보일 수 있으니, 집에서 찍은 짧은 영상도 함께 보여주세요. 단, 응급 신호가 있으면 체크보다 병원이 먼저예요.</p>' +
+      '<div class="chips" style="margin-top:11px">' + CHANGE_MARKS.map(m =>
+        '<button class="chip' + (state.changeMarks.includes(m) ? ' on' : '') + '" data-change="' + esc(m) + '">' + esc(m) + '</button>').join('') + '</div>' +
+      '<div class="actions"><button class="secondary" id="saveChange">기록 저장</button></div></div>';
     const records = loadRecords();
     html += '<div class="group-title">내 기록</div>';
     if (!records.length) {
-      html += '<div class="empty">아직 기록이 없어요. 건강 체크 결과에서 기록을 저장할 수 있어요. 기록은 이 기기에만 저장돼요.</div>';
+      html += '<div class="card"><p>아직 저장된 기록이 없어요. 건강 결과나 종합 해석에서 기록 저장을 누르면 여기에 남아요. 기록은 이 기기 안에만 저장돼요.</p></div>';
     } else {
-      records.forEach((r, i) => {
-        html += '<div class="card record"><div class="grow"><h3>' + esc(r.title) + ' · ' + esc(r.grade) + '</h3><div class="when">' + esc(r.when) + '</div><p>' + esc(r.summary.split('\n').slice(1,7).join(' / ')) + '</p></div>' +
-          '<button class="del" data-del="' + i + '">삭제</button></div>';
-      });
-      html += '<div class="actions"><button class="secondary" id="delAll">기록 전체 삭제</button></div>';
+      html += records.map(rec =>
+        '<div class="card record"><span class="tag">' + esc(rec.type) + '</span>' +
+        '<div class="record-time">' + esc(formatRecordTime(rec.at)) + '</div>' +
+        '<h3>' + esc(rec.title) + '</h3><pre>' + esc(rec.body) + '</pre>' +
+        '<button class="del" data-del="' + esc(rec.id) + '">삭제</button></div>').join('') +
+        '<div class="actions"><button class="secondary" id="clearRecords">기록 전체 삭제</button></div>';
     }
     main.innerHTML = html;
     main.querySelectorAll('[data-flow]').forEach(b => b.onclick = () => openFlow(b.dataset.flow));
@@ -354,28 +382,25 @@
       state.changeMarks = state.changeMarks.includes(m) ? state.changeMarks.filter(x => x !== m) : state.changeMarks.concat(m);
       renderHealth();
     });
-    const saveChange = document.getElementById('saveChange');
-    if (saveChange) saveChange.onclick = () => {
-      if (!state.changeMarks.length) { toast('달라진 점을 먼저 골라주세요'); return; }
-      const list = loadRecords();
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      const when = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
-      list.unshift({
-        title: '평소와 달라짐', grade: '기록', when: when,
-        summary: '[멍포네 평소와 달라짐 기록]\n기록 시간: ' + when + '\n달라진 점: ' + state.changeMarks.join(', ') +
-          '\n병원 팁: 집에서 찍은 짧은 영상을 함께 보여주세요. 응급 신호가 있으면 기록보다 병원이 먼저예요.',
-      });
-      saveRecords(list);
+    const saveChangeBtn = document.getElementById('saveChange');
+    if (saveChangeBtn) saveChangeBtn.onclick = () => {
+      if (!state.changeMarks.length) { toast('달라진 모습을 먼저 골라주세요'); return; }
+      const marks = state.changeMarks.slice();
+      addRecord('평소와 달라짐', marks.join(', '),
+        '[멍포네 평소와 달라짐 기록]\n기록 시간: ' + formatRecordTime(new Date().toISOString()) + '\n선택한 변화: ' + marks.join(', '));
       state.changeMarks = [];
       renderHealth();
-      toast('달라짐 기록을 이 기기에 저장했어요');
     };
     main.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-      const list = loadRecords(); list.splice(Number(b.dataset.del), 1); saveRecords(list); renderHealth(); toast('기록을 삭제했어요');
+      saveRecords(loadRecords().filter(rec => String(rec.id) !== b.dataset.del));
+      renderHealth();
     });
-    const delAll = document.getElementById('delAll');
-    if (delAll) delAll.onclick = () => { saveRecords([]); renderHealth(); toast('기록을 모두 삭제했어요'); };
+    const clearBtn = document.getElementById('clearRecords');
+    if (clearBtn) clearBtn.onclick = () => {
+      if (!confirm('저장된 기록을 전부 삭제할까요?')) return;
+      saveRecords([]);
+      renderHealth();
+    };
     enhanceDetails();
   }
 
@@ -432,7 +457,7 @@
       '<div class="no"><b>하지 않기</b>' + r.dont.map(esc).join('<br>') + '</div></div></div>' +
       '<div class="section"><h3>언제 다시 확인할까요?</h3><p>' + esc(r.recheck) + '</p></div>' +
       (r.notes && r.notes.length ? '<div class="section"><h3>꼭 알아둘 점</h3><ul>' + r.notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>' : '') +
-      '<div class="section"><h3>병원에 갈 때</h3><p>병원에서는 긴장해서 증상이 안 보일 수 있어요. 집에서 찍은 짧은 영상을 보여주세요. 단, 응급 신호가 있으면 기록보다 병원이 먼저예요.</p></div>' +
+      '<div class="section"><h3>병원에 갈 때</h3><p>병원에서는 긴장해서 증상이 안 보일 수 있어요. 집에서 찍은 짧은 영상을 보여주세요. 단, 응급 신호가 있으면 체크보다 병원이 먼저예요.</p></div>' +
       '<div class="summary-box"><h3>병원용 요약 미리보기</h3><pre>' + esc(summary) + '</pre></div>' +
       '<div class="actions"><button class="primary' + (r.level === 3 ? ' lv3btn' : r.level === 2 ? ' lv2btn' : '') + '" id="copySummary">요약 복사</button>' +
       '<button class="secondary" id="saveRecord">기록 저장</button></div>' +
@@ -442,18 +467,7 @@
     document.getElementById('backFlow').onclick = () => goBackOr(() => { state.result = null; renderFlow(); });
     document.getElementById('toList').onclick = () => { if (currentHistory && currentHistory.depth >= 2) { history.go(-2); } else { state.flowId = null; state.result = null; renderHealth(); window.scrollTo(0, 0); } };
     document.getElementById('copySummary').onclick = () => copyText(summary);
-    document.getElementById('saveRecord').onclick = () => {
-      const list = loadRecords();
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      list.unshift({
-        title: flow.title, grade: r.grade,
-        when: now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()),
-        summary: summary,
-      });
-      saveRecords(list);
-      toast('기록을 이 기기에 저장했어요');
-    };
+    document.getElementById('saveRecord').onclick = () => addRecord('건강 체크', flow.title + ' · ' + r.grade, summary);
     enhanceDetails();
   }
 
