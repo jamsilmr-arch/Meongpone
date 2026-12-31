@@ -3,7 +3,7 @@
 강아지 소리·동작·건강 신호 사전. 정적 PWA이며 서버 없이 기기 안에서 동작합니다.
 
 - 배포: https://jamsilmr-arch.github.io/Meongpone/
-- 버전: v6 (2026-12-31)
+- 버전: v7 (2026-12-31)
 - 영문 이름 `Meongpone`은 저장소 이름 기본값입니다. 앱 영문 표기는 아직 정하지 않았습니다.
 
 ## 구성
@@ -27,4 +27,5 @@
 - `data/sounds.json`, `data/body-signals.json`, `data/health-flows.json`, `data/toxic-foods.json`, `audio/*.mp3`
 - `sw.js`, `manifest.webmanifest`, `icon.svg`
 - `tests/core.test.js`: `node tests/core.test.js`
+- v7에서 소리 카드의 예시 듣기 버튼을 카드 오른쪽 상단으로 이동했습니다. 음원 없는 7종은 같은 자리에 음원 준비 중 표시를 두고, 음원 제작자·CC0 표시는 카드 아래쪽에 작게 유지하고, 접힘 출처 토글은 소리·동작·건강 모든 카드의 제일 하단(구분선 아래)에 둡니다.
 - v6에서 앱 아이콘을 사용자 제공 이미지(크림 배경·갈색 강아지·소리결·빨간 십자 배지)로 교체했습니다(icon-192/512 any, icon-maskable-512). 헤더 로고는 기존 디자인을 유지합니다. 홈 화면 아이콘은 재설치해야 바뀔 수 있습니다.
