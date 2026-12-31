@@ -335,6 +335,66 @@
       "source": "AKC, Why Do Dogs Sleep on Their Backs?",
       "reviewedAt": "2026-12-31",
       "sourceUrl": "https://www.akc.org/expert-advice/advice/why-does-my-dog-sleep-on-his-back/"
+    },
+    {
+      "id": "sleep-side",
+      "part": "수면 자세",
+      "name": "옆으로 누워 자기",
+      "desc": "몸을 옆으로 눕히고 다리를 뻗어 자요.",
+      "meaning": "몸이 느슨하고 호흡이 고르면 깊이 쉬는 자세일 수 있어요. 더운 날 시원한 바닥에서는 체온 조절 때문일 수도 있어 심리 상태를 단정하지 마세요.",
+      "together": "다리가 느슨한지, 평소와 자세가 달라졌는지 관찰하세요.",
+      "counter": "자세를 자주 바꾸거나 끙끙대면 통증 가능성을 건강 체크에서 확인하세요.",
+      "source": "PetMD, 6 Dog Sleeping Positions and What They Mean",
+      "reviewedAt": "2026-12-31",
+      "sourceUrl": "https://www.petmd.com/dog/general-health/dog-sleeping-positions-and-what-they-mean"
+    },
+    {
+      "id": "sleep-lion",
+      "part": "수면 자세",
+      "name": "사자 자세로 자기",
+      "desc": "앞발을 뻗고 그 위에 턱을 얹어 자요.",
+      "meaning": "금방 일어날 수 있는 가벼운 잠일 수 있어요. 심리 상태를 단정하지 마세요.",
+      "together": "소리에 바로 반응하는지, 이후 옆으로 눕거나 웅크리는지 관찰하세요.",
+      "counter": "계속 긴장한 채 잠들지 못하면 불안·통증 가능성을 함께 보세요.",
+      "source": "PetMD, 6 Dog Sleeping Positions and What They Mean",
+      "reviewedAt": "2026-12-31",
+      "sourceUrl": "https://www.petmd.com/dog/general-health/dog-sleeping-positions-and-what-they-mean"
+    },
+    {
+      "id": "sleep-wall",
+      "part": "수면 자세",
+      "name": "벽·가구에 기대어 자기",
+      "desc": "등이나 몸을 벽·가구에 붙이고 자요.",
+      "meaning": "몸을 받치는 면이 편하거나, 시원한 면에 기대 체온을 조절하는 자세일 수 있어요. 근거 자료를 확인하지 못해 심리 상태를 단정하지 마세요.",
+      "together": "더운 날인지, 몸이 느슨한지, 평소에도 같은 자리에서 자는지 관찰하세요.",
+      "counter": "갑자기 벽에 머리를 누르거나 비틀거리면 수면 자세로 보지 말고 건강 체크를 확인하세요.",
+      "source": "출처 미확인",
+      "reviewedAt": "2026-12-31",
+      "sourceUrl": null
+    },
+    {
+      "id": "sleep-face-paw",
+      "part": "수면 자세",
+      "name": "앞발로 얼굴 가리고 자기",
+      "desc": "앞발을 눈이나 얼굴 위에 얹고 자요.",
+      "meaning": "빛을 가리거나 편한 자세일 수 있어요. 근거 자료를 확인하지 못해 심리 상태를 단정하지 마세요.",
+      "together": "밝은 자리인지, 몸이 느슨하고 호흡이 고른지 관찰하세요.",
+      "counter": "눈을 자주 비비거나 눈곱·충혈이 있으면 눈 건강 체크를 확인하세요.",
+      "source": "출처 미확인",
+      "reviewedAt": "2026-12-31",
+      "sourceUrl": null
+    },
+    {
+      "id": "sleep-nose-tail",
+      "part": "수면 자세",
+      "name": "코를 꼬리에 묻고 웅크려 자기",
+      "desc": "몸을 둥글게 말고 코를 꼬리 쪽에 묻어 자요.",
+      "meaning": "체온을 지키는 자세일 수 있어요. 심리 상태를 단정하지 마세요.",
+      "together": "추운 환경인지, 평소와 자세가 달라졌는지 관찰하세요.",
+      "counter": "떨림·무기력·식욕 저하가 함께면 건강 체크를 확인하세요.",
+      "source": "PetMD, 6 Dog Sleeping Positions and What They Mean",
+      "reviewedAt": "2026-12-31",
+      "sourceUrl": "https://www.petmd.com/dog/general-health/dog-sleeping-positions-and-what-they-mean"
     }
   ],
   "exceptions": [
