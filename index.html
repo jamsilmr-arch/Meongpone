@@ -34,6 +34,11 @@ h1{font-size:23px;font-weight:950;letter-spacing:-.04em;margin:2px 0 4px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:11px}
 .card h3{margin:0 0 6px;font-size:16px;letter-spacing:-.02em}
 .card p{margin:0;font-size:13px;line-height:1.62;color:#66573F}
+.tag.good{color:#3E6212;background:#E7F0DC;border-color:#CFDCB8}
+.tag.caution{color:#BF360C;background:#FFF4E8;border-color:#F0C9A8}
+.tag.ban{color:#fff;background:var(--red);border-color:var(--red)}
+details.card summary{cursor:pointer;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
 .tag{display:inline-block;font-size:11px;font-weight:900;color:var(--caramel);background:#FFF3E0;border:1px solid #F0D9B5;border-radius:999px;padding:4px 8px;margin-bottom:8px}
 .onomatopoeia{font-size:15px;font-weight:900;margin:4px 0}
 .features{font-size:12px;color:var(--muted);font-weight:700}
@@ -119,7 +124,7 @@ details.source-fold summary{font-size:12px;font-weight:900;color:var(--muted);cu
 .source-body{font-size:11.5px;color:#99876B;line-height:1.65;margin-top:7px;word-break:keep-all}
 .source-body a{color:var(--caramel);font-weight:850}
 .signal-group-label{font-size:13px;font-weight:950;color:var(--muted);margin:12px 0 8px}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--card);padding:9px 8px calc(12px + env(safe-area-inset-bottom));text-align:center}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--card);padding:9px 8px calc(12px + env(safe-area-inset-bottom));text-align:center}
 nav button{border:0;background:transparent;font-size:11.5px;font-weight:850;color:#99876B;cursor:pointer;padding:2px 0;min-width:0;white-space:nowrap}
 nav button svg{display:block;width:23px;height:23px;margin:0 auto 3px;color:var(--muted)}
 nav button span{display:block;white-space:nowrap;line-height:1.2}
@@ -138,7 +143,7 @@ nav button.on svg{color:#B96F24}
 <header>
   <div class="mark"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M13 10c-4 7-3 15 2 20l5-16z" fill="#F7ECD9"/><path d="M35 10c4 7 3 15-2 20l-5-16z" fill="#F7ECD9"/><ellipse cx="24" cy="29" rx="11" ry="9" fill="#FFF8EC"/><circle cx="20" cy="27" r="1.8" fill="#3B2416"/><circle cx="28" cy="27" r="1.8" fill="#3B2416"/><ellipse cx="24" cy="32" rx="3" ry="2.2" fill="#B96F24"/><path d="M39 19c3 3 3 7 0 10M42 15c5 5 5 13 0 18" stroke="#C98A3D" stroke-width="2.4" stroke-linecap="round"/></svg></div>
   <div><div class="word">멍포네<span>.</span></div><div class="sub">강아지 소리·동작·건강 신호 사전</div></div>
-  <div class="ver">v10</div>
+  <div class="ver">v11</div>
 </header>
 <main id="main"></main>
 <nav id="nav" aria-label="주 메뉴">
@@ -146,6 +151,7 @@ nav button.on svg{color:#B96F24}
   <button data-tab="body" aria-label="동작"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="5.2" cy="9.2" rx="1.8" ry="2.5" transform="rotate(-18 5.2 9.2)"/><ellipse cx="9.2" cy="5.8" rx="2" ry="2.8" transform="rotate(-6 9.2 5.8)"/><ellipse cx="14.6" cy="5.8" rx="2" ry="2.8" transform="rotate(7 14.6 5.8)"/><ellipse cx="18.7" cy="9.4" rx="1.8" ry="2.5" transform="rotate(18 18.7 9.4)"/><path d="M12 11.2c3.5 0 6.4 3 6.4 6 0 2-1.5 3.3-3.6 3.3-1 0-1.7-.3-2.8-.3s-1.8.3-2.8.3c-2.1 0-3.6-1.3-3.6-3.3 0-3 2.9-6 6.4-6Z"/></svg><span>동작</span></button>
   <button data-tab="why" aria-label="종합 해석"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg><span>종합 해석</span></button>
   <button data-tab="health" aria-label="건강"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.5v5.2c0 4.6 2.8 8 7 10.3 4.2-2.3 7-5.7 7-10.3V5.5L12 3Z"/><path d="M12 8v8M8 12h8"/></svg><span>건강</span></button>
+  <button data-tab="snack" aria-label="간식"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 16.5 16.5 7.5"/><circle cx="5.8" cy="14.8" r="2.6"/><circle cx="9.2" cy="18.2" r="2.6"/><circle cx="14.8" cy="5.8" r="2.6"/><circle cx="18.2" cy="9.2" r="2.6"/></svg><span>간식</span></button>
 </nav>
 <div class="toast" id="toast"></div>
 <script src="js/core.js"></script>
