@@ -155,7 +155,7 @@
         '숨을 공간을 보장하고 자극과 거리를 두세요.','억지로 끌어내거나 구석에 몰지 마세요.'),
       I('pain-illness','통증·몸 이상 가능성',1,{crouched:3,stiff:1},{night:2,bedtime:2},['medical','pain'],
         '평소와 다르게 숨고 식욕·활동·움직임이 변함','큰 소음 직후에만 숨고 곧 회복하면 두려움 쪽일 수 있어요',
-        '억지로 꺼내지 말고 건강 체크와 변화 기록을 먼저 확인하세요.','아픈지 보려고 반복해서 만지지 마세요.',
+        '억지로 꺼내지 말고 건강 체크와 변화 양상을 먼저 확인하세요.','아픈지 보려고 반복해서 만지지 마세요.',
         {flowId:'lethargy',label:'무기력 건강 체크'}),
       I('noise-sensitivity','소음 민감성 가능성',1,{crouched:3},{thunder:5,guest:1,newHome:1},['fear','anxiety'],
         '천둥·폭죽·큰 소리와 시간적으로 맞물림','소음이 없어도 계속 숨으면 통증·불안 쪽도 봐야 해요',
@@ -388,40 +388,6 @@
     };
   }
 
-  function whyLabel(list, id) {
-    const found = list.find(function(x){ return x[0] === id; });
-    return found ? found[1] : id;
-  }
-  function buildWhySummary(selection, result, date) {
-    selection = selection || {}; result = result || { ranked: [] };
-    const d = date || new Date();
-    const pad = function(n){ return String(n).padStart(2,'0'); };
-    const stamp = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-    const signals = WHY_SIGNAL_GROUPS.reduce(function(all,g){ return all.concat(g.signals); }, []);
-    const tensions = [['loose','느슨해요'],['stiff','굳었어요'],['crouched','웅크렸어요'],['unknown','모르겠어요']];
-    const clues = WHY_CLUES.filter(function(c){ return selection[c[0]]; }).map(function(c){ return c[1]; });
-    if (selection.avoidance) clues.push(whyLabel(WHY_AVOIDANCE, selection.avoidance));
-    const lines = [
-      '[멍포네 종합 해석 기록]',
-      '기록 시간: ' + stamp,
-      '신호: ' + whyLabel(signals, selection.signal),
-      '몸 긴장도: ' + whyLabel(tensions, selection.tension),
-      '상황: ' + whyLabel(WHY_CONTEXTS, selection.context || 'none'),
-      '추가 단서: ' + (clues.length ? clues.join(', ') : '없음'),
-      '해석 순위:',
-    ];
-    (result.ranked || []).forEach(function(it,i){
-      lines.push((i+1) + '. ' + it.title + ' (' + it.strength + ')');
-      lines.push('   맞는 단서: ' + it.fit);
-      lines.push('   맞지 않는 단서: ' + it.unfit);
-    });
-    if (result.healthLinks && result.healthLinks.length) {
-      lines.push('건강 체크 연결: ' + result.healthLinks.map(function(h){ return h.label; }).join(', '));
-    }
-    lines.push('이 기록은 의미를 하나로 확정하지 않는 종합 해석입니다.');
-    return lines.join('\n');
-  }
-
   /* ---------- 건강 체크 ---------- */
   // flow.questions[].options[].level: 0 관찰 / 1 예약 / 2 오늘 / 3 응급
   // 응급 신호(level 3)는 다른 답과 무관하게 지금 응급으로 강제된다.
@@ -474,6 +440,26 @@
   }
 
 
+  function buildWhySummary(input, result, date) {
+    const d = date || new Date();
+    const pad = function (n) { return String(n).padStart(2, '0'); };
+    const stamp = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    const lines = [
+      '[멍포네 종합 해석 기록]',
+      '기록 시간: ' + stamp,
+      '신호: ' + input.signalLabel,
+      '몸 상태: ' + input.tensionLabel,
+    ];
+    if (input.contextLabel && input.contextLabel !== '해당 없음') lines.push('상황: ' + input.contextLabel);
+    if (input.clues && input.clues.length) lines.push('추가 단서: ' + input.clues.join(', '));
+    lines.push('가능한 해석:');
+    result.ranked.forEach(function (it, i) { lines.push('- ' + (i + 1) + '. ' + it.title + ' (' + it.strength + ')'); });
+    if (result.do) lines.push('지금 할 행동: ' + result.do);
+    if (result.dont) lines.push('하지 말 행동: ' + result.dont);
+    return lines.join('\n');
+  }
+
   function historyAction(current, target) {
     if (!target || target.app !== 'meongpone') return 'exit';
     if (current && current.detail && !target.detail &&
@@ -488,8 +474,8 @@
     clueCount: WHY_CLUES.length + 1,
     interpretationCount: Object.keys(INTERPRETATIONS).reduce(function(n,k){ return n + INTERPRETATIONS[k].length; }, 0),
   };
-  return { GRADES: GRADES, interpretWhy: interpretWhy, buildWhySummary: buildWhySummary, historyAction: historyAction,
-    evaluateHealth: evaluateHealth, buildVetSummary: buildVetSummary,
+  return { GRADES: GRADES, interpretWhy: interpretWhy, historyAction: historyAction,
+    evaluateHealth: evaluateHealth, buildVetSummary: buildVetSummary, buildWhySummary: buildWhySummary,
     INTERPRETATIONS: INTERPRETATIONS, WHY_SIGNAL_GROUPS: WHY_SIGNAL_GROUPS,
     WHY_CONTEXTS: WHY_CONTEXTS, WHY_CLUES: WHY_CLUES, WHY_AVOIDANCE: WHY_AVOIDANCE, WHY_META: WHY_META };
 });
