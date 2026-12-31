@@ -1,7 +1,7 @@
 'use strict';
 /* 멍게 서비스 워커: 오프라인 캐시 + 강제 자동 업데이트.
    새 버전을 배포할 때 VERSION을 올리면 캐시가 교체되고 앱이 자동 새로고침된다. */
-const VERSION = 'v22';
+const VERSION = 'v23';
 const CACHE = 'meongpone-' + VERSION;
 const ASSETS = [
   './',
@@ -25,7 +25,7 @@ const ASSETS = [
   'audio/growl-warning.mp3',
   'audio/growl-play.mp3',
   'audio/howl-long.mp3',
-  'manifest.webmanifest',
+  'manifest-meongge.webmanifest',
   'icon-192-v22.png',
   'icon-512-v22.png',
   'icon-maskable-512-v22.png',
