@@ -185,7 +185,7 @@
     const cats = ['전체'].concat([...new Set(DATA.sounds.map(s => s.category))]);
     const list = DATA.sounds.filter(s => state.soundCat === '전체' || s.category === state.soundCat);
     let html = '<h1>소리 사전</h1><div class="desc">예시 소리와 비교해 비슷한 카드를 찾아보세요. 소리만으로 단정하지 말고 몸짓과 상황을 함께 보세요.</div>' +
-      '<div class="notice">예시 소리는 <b>작은 볼륨으로, 강아지와 떨어져서</b> 들어주세요. 크게 재생하면 강아지가 흥분할 수 있어요. 소리가 나지 않으면 iPhone 무음 모드(측면 스위치)를 확인해주세요.<br>낑낑 소리를 듣고 다가오는 행동을 동정심이라고 단정하지 마세요. 호기심일 수도 있어요. 입술 핥기, 하품, 몸 낮추기, 떨림이 보이면 스트레스 신호이니 재생을 중단하세요.</div>' +
+      '<div class="notice">예시 소리는 <b>작은 볼륨으로, 강아지와 떨어져서</b> 들어주세요. 크게 재생하면 강아지가 흥분할 수 있어요. 입술 핥기, 하품, 몸 낮추기, 떨림이 보이면 스트레스 신호이니 재생을 중단하세요.</div>' +
       '<div class="chips">' + cats.map(c => '<button class="chip' + (c === state.soundCat ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>';
     list.forEach(s => {
       const open = state.openSound === s.id;
