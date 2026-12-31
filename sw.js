@@ -1,7 +1,7 @@
 'use strict';
 /* 멍포네 서비스 워커: 오프라인 캐시 + 강제 자동 업데이트.
    새 버전을 배포할 때 VERSION을 올리면 캐시가 교체되고 앱이 자동 새로고침된다. */
-const VERSION = 'v15';
+const VERSION = 'v16';
 const CACHE = 'meongpone-' + VERSION;
 const ASSETS = [
   './',
