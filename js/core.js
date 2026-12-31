@@ -260,11 +260,11 @@
   });
 
   const WHY_SIGNAL_GROUPS = [
-    { id:'sound', label:'소리 신호', signals:[
+    { id:'sound', label:'소리', signals:[
       ['bark','짖음','반복해서 짖음'],['whine','낑낑거림','높게 울음'],
       ['growl','으르렁','낮게 그르렁거림'],['howl','하울링','길게 울음'],
     ]},
-    { id:'body', label:'동작 신호', signals:[
+    { id:'body', label:'동작', signals:[
       ['tail','꼬리 흔들기','소리는 없음'],['body','동작만','자세·표정 변화'],
       ['licking','핥기','발·몸·바닥을 핥음'],['paw','앞발로 치기','툭툭 치거나 올림'],
       ['follow','따라다니기','계속 붙어 다님'],['hide','숨기·피하기','멀어지거나 숨음'],

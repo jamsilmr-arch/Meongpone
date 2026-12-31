@@ -189,17 +189,19 @@
       '<div class="chips">' + cats.map(c => '<button class="chip' + (c === state.soundCat ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>';
     list.forEach(s => {
       const open = state.openSound === s.id;
-      html += '<div class="card"><span class="tag">' + esc(s.category) + '</span><h3>' + esc(s.name) + '</h3>' +
+      const playing = s.audio && currentAudioId === s.id && currentAudio && !currentAudio.paused;
+      html += '<div class="card"><div class="card-head"><div class="card-title"><span class="tag">' + esc(s.category) + '</span><h3>' + esc(s.name) + '</h3></div>' +
+        (s.audio
+          ? '<button class="play' + (playing ? ' playing' : '') + '" data-play="' + esc(s.id) + '" aria-pressed="' + (playing ? 'true' : 'false') + '">' + (playing ? '■ 정지' : '▶ 예시 듣기') + '</button>'
+          : '<span class="audio-pending">음원 준비 중</span>') +
+        '</div>' +
         '<div class="onomatopoeia">“' + esc(s.onomatopoeia) + '”</div><div class="features">' + esc(s.features) + '</div>' +
         '<div class="rhythm">' + s.rhythm.map(h => '<i style="height:' + (h * 10) + 'px"></i>').join('') + '</div>' +
         '<div class="rhythm-note">리듬 도식입니다. 실제 녹음 파형이 아니에요.</div>';
-      if (s.audio) {
-        const playing = currentAudioId === s.id && currentAudio && !currentAudio.paused;
-        html += '<div class="audio-row"><button class="play' + (playing ? ' playing' : '') + '" data-play="' + esc(s.id) + '" aria-pressed="' + (playing ? 'true' : 'false') + '">' + (playing ? '■ 정지' : '▶ 예시 듣기') + '</button><span class="audio-note">' + esc(s.audio.credit || '') + '<br>' + esc(s.audio.context || '') + '</span></div>';
-      } else {
-        html += '<div class="audio-row"><span class="audio-note">음원 준비 중 · 의성어와 리듬 도식으로 비교해주세요</span></div>';
-      }
       html += '<p>' + esc(s.meaning) + '</p>';
+      if (!s.audio) {
+        html += '<div class="audio-note">의성어와 리듬 도식으로 비교해주세요</div>';
+      }
       if (open) {
         html += '<div class="detail">' +
           '<div><b>함께 볼 몸짓</b> · ' + esc(s.bodySigns) + '</div>' +
@@ -209,8 +211,8 @@
           (s.healthLink ? '<div><b>건강 체크</b> · ' + esc(s.healthLink) + '</div>' : '') +
           '</div>';
       }
-      html += sourceFold(s.source, s.reviewedAt, s.sourceUrl, s.audio ? '<br><b>예시 음원</b> · ' + esc(s.audio.title) + ' · ' + esc(s.audio.creator) + ' · ' + esc(s.audio.license) + '<br>녹음 맥락: ' + esc(s.audio.context) + '<br>수정: ' + esc(s.audio.modifications) + '<br><a href="' + esc(s.audio.sourceUrl) + '" target="_blank" rel="noopener noreferrer">음원 원본 페이지</a> · <a href="' + esc(s.audio.licenseUrl) + '" target="_blank" rel="noopener noreferrer">라이선스</a>' : '<br>예시 음원: 준비 중') +
-        '<button class="toggle" data-open="' + esc(s.id) + '">' + (open ? '접기' : '몸짓·행동 보기') + '</button></div>';
+      html += '<button class="toggle" data-open="' + esc(s.id) + '">' + (open ? '접기' : '몸짓·행동 보기') + '</button>' +
+        sourceFold(s.source, s.reviewedAt, s.sourceUrl, s.audio ? '<br><b>예시 음원</b> · ' + esc(s.audio.title) + ' · ' + esc(s.audio.creator) + ' · ' + esc(s.audio.license) + '<br>녹음 맥락: ' + esc(s.audio.context) + '<br>수정: ' + esc(s.audio.modifications) + '<br><a href="' + esc(s.audio.sourceUrl) + '" target="_blank" rel="noopener noreferrer">음원 원본 페이지</a> · <a href="' + esc(s.audio.licenseUrl) + '" target="_blank" rel="noopener noreferrer">라이선스</a>' : '<br>예시 음원: 준비 중') + '</div>';
     });
     main.innerHTML = html;
     main.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { stopAudio(); state.soundCat = b.dataset.cat; renderSound(); });
@@ -264,17 +266,21 @@
   ];
   function renderWhy() {
     const w = state.why;
-    const selectedGroup = Core.WHY_SIGNAL_GROUPS.find(g => g.signals.some(x => x[0] === w.signal));
     let html = '<h1>종합 해석</h1><div class="desc">신호와 몸 긴장도 두 가지만 고르면 먼저 1차 해석을 보여줘요. 상황과 추가 단서를 더하면 순위가 다시 계산돼요.</div>' +
       '<div class="q">1. 어떤 신호인가요?</div>';
     Core.WHY_SIGNAL_GROUPS.forEach(g => {
       const buttons = '<div class="opts">' + g.signals.map(([id, label, sub]) =>
-        '<button class="opt' + (w.signal === id ? ' on' : '') + '" data-signal="' + id + '">' + label + '<small>' + sub + '</small></button>').join('') + '</div>';
-      if (g.id === 'sound') html += '<div class="signal-group-label">' + esc(g.label) + '</div>' + buttons;
-      else html += '<details class="signal-fold"' + (selectedGroup && selectedGroup.id === g.id ? ' open' : '') + '><summary>' + esc(g.label) + ' ' + g.signals.length + '종 보기</summary>' + buttons + '</details>';
+        '<button class="opt' + (w.signal === id ? ' on' : '') + '" data-signal="' + id + '" aria-pressed="' + (w.signal === id ? 'true' : 'false') + '">' + label + '<small>' + sub + '</small></button>').join('') + '</div>';
+      html += '<div class="signal-group-label">' + esc(g.label) + '</div>' + buttons;
     });
     html += '<div class="q">2. 몸은 어떤가요?</div><div class="opts">' +
-      TENSIONS.map(([id, label, sub]) => '<button class="opt' + (w.tension === id ? ' on' : '') + '" data-tension="' + id + '">' + label + '<small>' + sub + '</small></button>').join('') + '</div>';
+      TENSIONS.map(([id, label, sub]) => '<button class="opt' + (w.tension === id ? ' on' : '') + '" data-tension="' + id + '" aria-pressed="' + (w.tension === id ? 'true' : 'false') + '">' + label + '<small>' + sub + '</small></button>').join('') + '</div>';
+    if (!w.signal || !w.tension) {
+      const guide = !w.signal && !w.tension
+        ? '신호와 몸 긴장도를 고르면 해석을 보여줘요.'
+        : (!w.signal ? '신호를 고르면 해석을 보여줘요.' : '몸 긴장도를 고르면 해석을 보여줘요.');
+      html += '<div class="notice">' + guide + ' 선택한 칩을 다시 누르면 선택이 취소돼요.</div>';
+    }
     if (w.signal && w.tension) {
       const r = Core.interpretWhy(w.signal, w.tension, w);
       html += '<div class="result"><div class="k">종합 해석 1차 결과</div><h3>' + esc(r.ranked[0].title) + '일 수 있어요</h3>' +
@@ -289,13 +295,13 @@
         html += '<div class="actions">' + r.healthLinks.map(h =>
           '<button class="' + (r.healthFirst ? 'primary' : 'secondary') + '" data-health-flow="' + esc(h.flowId) + '">' + esc(h.label) + '</button>').join('') + '</div>';
       }
-      const hasClue = w.context !== 'none' || Core.WHY_CLUES.some(c => w[c[0]]) || !!w.avoidance;
+      const hasClue = (!!w.context && w.context !== 'none') || Core.WHY_CLUES.some(c => w[c[0]]) || !!w.avoidance;
       html += '<details class="more"' + (hasClue ? ' open' : '') + '><summary>상황·추가 단서 선택해서 정확도 높이기</summary>' +
         '<div class="q">상황</div><div class="chips">' +
-        Core.WHY_CONTEXTS.map(([id, label]) => '<button class="chip' + (w.context === id ? ' on' : '') + '" data-context="' + id + '">' + label + '</button>').join('') + '</div>' +
+        Core.WHY_CONTEXTS.map(([id, label]) => '<button class="chip' + (w.context === id ? ' on' : '') + '" data-context="' + id + '" aria-pressed="' + (w.context === id ? 'true' : 'false') + '">' + label + '</button>').join('') + '</div>' +
         '<div class="q">추가 단서</div><div class="opts">' +
-        Core.WHY_CLUES.map(([id, label]) => '<button class="opt' + (w[id] ? ' on' : '') + '" data-toggle="' + id + '">' + label + '</button>').join('') +
-        Core.WHY_AVOIDANCE.map(([id, label]) => '<button class="opt' + (w.avoidance === id ? ' on' : '') + '" data-avoidance="' + id + '">' + label + '</button>').join('') +
+        Core.WHY_CLUES.map(([id, label]) => '<button class="opt' + (w[id] ? ' on' : '') + '" data-toggle="' + id + '" aria-pressed="' + (w[id] ? 'true' : 'false') + '">' + label + '</button>').join('') +
+        Core.WHY_AVOIDANCE.map(([id, label]) => '<button class="opt' + (w.avoidance === id ? ' on' : '') + '" data-avoidance="' + id + '" aria-pressed="' + (w.avoidance === id ? 'true' : 'false') + '">' + label + '</button>').join('') +
         '</div></details>' +
         '<div class="actions"><button class="secondary" id="saveWhyRecord">기록 저장</button></div>' +
         sourceFold('AKC, Deciphering What Different Dog Sounds Mean; San Francisco SPCA, Body Language; VCA Animal Hospitals, Why do dogs tilt their heads?; Bécuwe-Bonnet et al. 2012', '2026-12-31', 'https://www.akc.org/expert-advice/advice/canine-communication-deciphering-different-dog-sounds/',
@@ -303,9 +309,9 @@
         '</div>';
     }
     main.innerHTML = html;
-    main.querySelectorAll('[data-signal]').forEach(b => b.onclick = () => { w.signal = b.dataset.signal; renderWhy(); });
-    main.querySelectorAll('[data-tension]').forEach(b => b.onclick = () => { w.tension = b.dataset.tension; renderWhy(); });
-    main.querySelectorAll('[data-context]').forEach(b => b.onclick = () => { w.context = b.dataset.context; renderWhy(); });
+    main.querySelectorAll('[data-signal]').forEach(b => b.onclick = () => { w.signal = w.signal === b.dataset.signal ? null : b.dataset.signal; renderWhy(); });
+    main.querySelectorAll('[data-tension]').forEach(b => b.onclick = () => { w.tension = w.tension === b.dataset.tension ? null : b.dataset.tension; renderWhy(); });
+    main.querySelectorAll('[data-context]').forEach(b => b.onclick = () => { w.context = w.context === b.dataset.context ? null : b.dataset.context; renderWhy(); });
     main.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => { const k = b.dataset.toggle; w[k] = !w[k]; renderWhy(); });
     main.querySelectorAll('[data-avoidance]').forEach(b => b.onclick = () => { w.avoidance = w.avoidance === b.dataset.avoidance ? null : b.dataset.avoidance; renderWhy(); });
     main.querySelectorAll('[data-health-flow]').forEach(b => b.onclick = () => openHealthFromWhy(b.dataset.healthFlow));
