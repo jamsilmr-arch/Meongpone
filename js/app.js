@@ -111,7 +111,7 @@
     if (target.why) state.why = Object.assign(state.why, target.why);
     state.soundCat = target.soundCat || '전체';
     state.bodyCat = target.bodyCat || '전체';
-    state.breedTraitCat = target.breedTraitCat || '단두종';
+    state.breedTraitCat = target.breedTraitCat || '코가 짧아요';
     state.snackCat = target.snackCat || '전체';
     state.changeMarks = target.changeMarks || [];
     document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
@@ -147,7 +147,7 @@
   let DATA = { sounds: [], body: [], breedTraits: [], health: [], snacks: [], toxicFoods: [], hospitalSymptoms: [], toxicSource: '', toxicReviewedAt: '', toxicSourceUrl: null };
   const state = {
     tab: 'sound',
-    soundCat: '전체', bodyCat: '전체', breedTraitCat: '단두종', snackCat: '전체', openSound: null,
+    soundCat: '전체', bodyCat: '전체', breedTraitCat: '코가 짧아요', snackCat: '전체', openSound: null,
     why: { signal: null, tension: null, context: 'none', sudden: false, painTouch: false, appetiteChange: false, different: false, repeated: false, avoidance: null, resourceGuard: false, environmentChange: false, senior: false },
     flowId: null, answers: {}, result: null, changeMarks: [],
   };
