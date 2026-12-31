@@ -71,15 +71,15 @@ health.forEach(f => { cats[f.category] = (cats[f.category] || 0) + 1; });
 check('16b 분류 응급2/6/6/4/6/6', cats['응급'] === 2 && cats['호흡·목소리'] === 6 && cats['소화·입'] === 6 && cats['소변·물·변'] === 4 && cats['피부·귀·눈'] === 6 && cats['움직임·전신'] === 6);
 
 /* 콘텐츠 구조 */
-check('소리 카드 20종', sounds.length === 20);
-check('소리 분류 6/5/3/2/4', ['짖음', '낑낑·울음', '으르렁', '하울링', '그 밖의 소리'].map(c => sounds.filter(s => s.category === c).length).join('/') === '6/5/3/2/4');
+check('소리 카드 17종', sounds.length === 17);
+check('소리 분류 6/4/3/2/2', ['짖음', '낑낑·울음', '으르렁', '하울링', '그 밖의 소리'].map(c => sounds.filter(s => s.category === c).length).join('/') === '6/4/3/2/2');
 check('모든 소리 카드 출처·검토일', sounds.every(s => s.source && s.reviewedAt));
 check('동작 사전+신체 특성 예외 4종', body.items.length >= 15 && body.exceptions.length === 4);
 check('모든 건강 항목 출처·검토일·원인·행동', health.every(f => f.source && f.reviewedAt && f.common.length && f.serious.length && f.do.length && f.dont.length));
 check('모든 건강 항목 응급 질문 포함', health.every(f => f.questions.some(q => q.id === 'emergency' && q.options.some(o => o.level === 3))));
 check('모든 건강 항목 등급별 설명 4단계', health.every(f => f.why.length === 4 && f.recheck.length === 4));
 check('건강 항목 id 중복 없음', new Set(health.map(f => f.id)).size === 30);
-check('소리 카드 id 중복 없음', new Set(sounds.map(s => s.id)).size === 20);
+check('소리 카드 id 중복 없음', new Set(sounds.map(s => s.id)).size === 17);
 
 /* 등급 경계 */
 h = Core.evaluateHealth(flow('urine-color'), { specific0: 'o1', specific1: 'o0', general: 'normal', emergency: 'none' });
@@ -137,7 +137,7 @@ const appJs = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
 check('v2-8 소리 재생 스트레스 중단 문구', appJs.includes('스트레스 신호이니 재생을 중단'));
 check('v2-9 평소와 달라짐 기록+영상 팁', appJs.includes('평소와 달라짐 기록') && appJs.includes('짧은 영상') && appJs.includes('체크보다 병원이 먼저'));
 
-check('v2-10 카밍 시그널 오해 카드', body.items.some(b => b.id === 'calming-myth'));
+check('v14 카밍 시그널 오해 스트레스 카드 흡수', !body.items.some(b => b.id === 'calming-myth') && body.items.find(b => b.id === 'stress-combo').counter.includes('흉내'));
 r = Core.interpretWhy('body', 'crouched', { context: 'stranger' });
 check('v2-10b 왜이래 스트레스 결과에 흉내 정정', r.ranked.some(x => x.do.includes('흉내')));
 
@@ -148,7 +148,7 @@ r = Core.interpretWhy('whine', 'stiff', { context: 'animal' });
 check('v2-12 다른 동물 낑낑 → 동물 해석 1순위', r.ranked[0].id === 'animal' && r.ranked[0].fit.includes('사냥 욕구'));
 
 check('v2-13 만지기 동의·앞발 카드', body.items.some(b => b.id === 'touch-consent') && body.items.some(b => b.id === 'paw-tap' && b.meaning.includes('단정하지')));
-check('v2-14 수면 자세 카드 3종+단정 없음', ['sleep-superman', 'sleep-donut', 'sleep-belly'].every(id => body.items.some(b => b.id === id && b.meaning.includes('단정하지'))));
+check('v14 수면 자세 3종+공통 단정 금지 안내', ['sleep-side', 'sleep-donut', 'sleep-belly'].every(id => body.items.some(b => b.id === id)) && appJs.includes('수면 자세만으로 심리 상태를 단정하지 마세요'));
 
 h = Core.evaluateHealth(flow('choking'), { specific0: 'o2', general: 'normal', emergency: 'none' });
 check('v2-15 질식 숨 못 쉼 → 지금 응급', h.grade === '지금 응급');
@@ -158,7 +158,7 @@ check('v2-16 중독 방금 먹음 → 지금 응급', h.grade === '지금 응급
 check('v2-16b 중독 기록 4가지·안심 문구 없음', flow('poisoning').notes.join(' ').includes('종류') && !allText.includes('대부분 생존'));
 
 check('v2 금지 항목 없음', !allText.includes('항문낭을 짜') && !allText.includes('굶기') && !allText.includes('이온음료'));
-check('헤더·SW 버전은 v13로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v13') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v13'"));
+check('헤더·SW 버전은 v14로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v14') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v14'"));
 
 const toxic = JSON.parse(fs.readFileSync(path.join(root, 'data/toxic-foods.json'), 'utf8'));
 check('v2-16c 금지 음식 목록 16종 존재', toxic.items.length === 16 && ['chocolate', 'xylitol', 'grapes', 'allium', 'macadamia', 'alcohol', 'caffeine', 'cooked-bones', 'corn-cob', 'yeast-dough', 'moldy-food', 'salt', 'nutmeg', 'fruit-pits', 'raw-salmon', 'avocado'].every(id => toxic.items.some(f => f.id === id)));
@@ -177,28 +177,29 @@ check('v2-16k 금지 음식·병원 증상 문구 존재', appJs.includes('절�
 
 /* v3: 음원 13종 + 접힘 출처 + 종합 해석 확장 + 이름/아이콘 + History */
 const audioSounds = sounds.filter(s => s.audio);
-check('v3 음원 13종 이상', audioSounds.length === 13);
+check('v14 음원 12종', audioSounds.length === 12);
 check('v3 음원 파일 존재·연결', audioSounds.every(s => fs.existsSync(path.join(root, s.audio.src))));
 const audioTotal = audioSounds.reduce((sum,s) => sum + fs.statSync(path.join(root, s.audio.src)).size, 0);
 check('v3 음원 총 용량 5MB 이하', audioTotal <= 5 * 1024 * 1024);
 check('v3 음원 제작자·제목·라이선스·원본·맥락·수정 기록', audioSounds.every(s =>
   s.audio.creator && s.audio.title && s.audio.license === 'CC0 1.0' && s.audio.sourceUrl.startsWith('https://freesound.org/') &&
   s.audio.context && s.audio.modifications.includes('구간 자르기')));
-check('v3 음원 없는 카드 7종도 도식 유지', sounds.filter(s => !s.audio).length === 7 && sounds.every(s => s.rhythm && s.onomatopoeia));
+check('v14 음원 없는 카드 5종도 도식 유지', sounds.filter(s => !s.audio).length === 5 && sounds.every(s => s.rhythm && s.onomatopoeia));
 const swJs = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 check('v3 SW 오프라인 캐시에 음원 전수 포함', audioSounds.every(s => swJs.includes("'" + s.audio.src + "'")));
 check('v3 재생/정지·다른 카드 정지·재생 중 표시 코드', appJs.includes('function toggleAudio') && appJs.includes('stopAudio();') && appJs.includes('■ 정지') && appJs.includes('aria-pressed'));
 check('v3 작은 볼륨·스트레스 중단 안내 유지', appJs.includes('작은 볼륨') && appJs.includes('재생을 중단'));
 
-check('v3 동작 카드 33종+예외 4종 출처 데이터 전수', body.items.length === 33 && body.exceptions.length === 4 &&
+check('v14 동작 카드 26종+예외 4종 출처 데이터 전수', body.items.length === 26 && body.exceptions.length === 4 &&
   body.items.concat(body.exceptions).every(b => b.source && b.reviewedAt && ('sourceUrl' in b)));
-check('v3 동작 출처 링크 34종+미확인 3종 명시', body.items.concat(body.exceptions).filter(b => b.sourceUrl).length === 34 &&
-  ['sleep-superman','sleep-wall','sleep-face-paw'].every(id => body.items.some(b => b.id === id && b.source === '출처 미확인' && !b.sourceUrl)));
+check('v14 동작 출처 링크 30종+병합 카드 추가 링크', body.items.concat(body.exceptions).filter(b => b.sourceUrl).length === 30 &&
+  body.items.every(b => b.source !== '출처 미확인') &&
+  body.items.find(b => b.id === 'sleep-donut').sourceLinks.some(l => l.url.includes('petmd.com')));
 check('v3 소리·건강 출처 데이터 전수', sounds.every(s => s.source && s.sourceUrl && s.reviewedAt) && health.every(f => f.source && f.reviewedAt && ('sourceUrl' in f)));
 check('v3 접힘 출처 UI 전 화면 적용', appJs.includes('details class="source-fold"') && appJs.includes('<summary>출처</summary>') &&
   (appJs.match(/sourceFold\(/g) || []).length >= 8);
 
-check('v3 종합 해석 신호16·상황20·단서9·해석63', Core.WHY_META.signalCount === 16 && Core.WHY_META.contextCount === 20 &&
+check('v14 종합 해석 신호16·상황19·단서9·해석63', Core.WHY_META.signalCount === 16 && Core.WHY_META.contextCount === 19 &&
   Core.WHY_META.clueCount === 9 && Core.WHY_META.interpretationCount === 63);
 const allSignals = Core.WHY_SIGNAL_GROUPS.flatMap(g => g.signals.map(x => x[0]));
 check('v3 새 신호 10종 전수 해석 3개 반환', ['licking','paw','follow','hide','pace','belly','bring','headTilt','shakeOff','yawnLip']
@@ -216,8 +217,8 @@ function anyScoreChange(extra) {
     return Object.keys(b).some(id => a[id] !== b[id]) || Object.keys(a).join() !== Object.keys(b).join();
   });
 }
-const newContexts = ['walkPrep','homecoming','leavingPrep','meal','bedtime','guest','child','vetGroom','car','care','newHome','catBird'];
-check('v3 새 상황 12종 전수 점수 반영', newContexts.every(c => anyScoreChange({context:c})));
+const newContexts = ['walkPrep','homecoming','leavingPrep','meal','bedtime','guest','child','vetGroom','car','care','newHome'];
+check('v14 새 상황 11종 전수 점수 반영·고양이새 삭제', newContexts.every(c => anyScoreChange({context:c})) && !Core.WHY_CONTEXTS.some(c => c[0] === 'catBird'));
 check('v3 새 단서 6종 전수 점수 반영',
   ['different','repeated','resourceGuard','environmentChange','senior'].every(c => anyScoreChange({[c]:true})) &&
   anyScoreChange({avoidance:'cannot'}) && anyScoreChange({avoidance:'can'}));
@@ -256,8 +257,8 @@ check('v3 iOS 스와이프 차단 코드 없음', !appJs.includes('preventDefaul
 check('v4 검색창·검색 상태·필터 제거', !appJs.includes('soundSearch') && !appJs.includes('bodySearch') &&
   !appJs.includes('healthSearch') && !appJs.includes('soundQuery') && !appJs.includes('bodyQuery') &&
   !appJs.includes('healthQuery') && !indexHtml.includes('class="search"') && !indexHtml.includes('.search{'));
-check('v13 버전 표시·캐시', indexHtml.includes('<div class="ver">v13</div>') &&
-  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v13';"));
+check('v14 버전 표시·캐시', indexHtml.includes('<div class="ver">v14</div>') &&
+  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v14';"));
 check('v4 기록 저장 기능 유지', appJs.includes('loadRecords') && appJs.includes('saveRecords') &&
   appJs.includes('REC_KEY') && appJs.includes('saveRecord') && appJs.includes('saveWhyRecord') &&
   appJs.includes('saveChange') && appJs.includes('changeMarks') && appJs.includes('내 기록') &&
@@ -279,10 +280,10 @@ check('v4 병원용 요약 기록 시간 표기·복사 유지', vetSummary.incl
 /* v5 동작 카테고리 칩 */
 const bodyCounts = {};
 body.items.forEach(b => { bodyCounts[b.part] = (bodyCounts[b.part] || 0) + 1; });
-check('v5 동작 카테고리별 개수 전체33 귀4 꼬리4 눈·입5 자세3 대표조합9 수면8',
-  body.items.length === 33 && bodyCounts['귀'] === 4 && bodyCounts['꼬리'] === 4 &&
-  bodyCounts['눈·입'] === 5 && bodyCounts['자세'] === 3 && bodyCounts['대표 조합'] === 9 &&
-  bodyCounts['수면 자세'] === 8 && Object.keys(bodyCounts).length === 6);
+check('v14 동작 카테고리별 개수 전체26 귀4 꼬리4 눈·입5 자세3 대표조합7 수면3',
+  body.items.length === 26 && bodyCounts['귀'] === 4 && bodyCounts['꼬리'] === 4 &&
+  bodyCounts['눈·입'] === 5 && bodyCounts['자세'] === 3 && bodyCounts['대표 조합'] === 7 &&
+  bodyCounts['수면 자세'] === 3 && Object.keys(bodyCounts).length === 6);
 check('v5 동작 칩 순서·필터·예외 전체에서만 표시',
   appJs.includes("['전체', '귀', '꼬리', '눈·입', '자세', '대표 조합', '수면 자세']") &&
   appJs.includes('data-body-cat') &&
@@ -326,7 +327,7 @@ check('v7 소리 카드 출처가 토글 버튼 아래 마지막 요소', (() =>
   return seg.indexOf('class="toggle"') > -1 && seg.indexOf('class="toggle"') < seg.indexOf('sourceFold(s.source') &&
     seg.includes("sourceFold(s.source") && seg.trimEnd().includes("'</div>';");
 })());
-check('v7 전 카드 출처 마지막·구분선', appJs.includes("sourceFold(b.source, b.reviewedAt, b.sourceUrl) + '</div>'") &&
+check('v7 전 카드 출처 마지막·구분선', appJs.includes("sourceFold(b.source, b.reviewedAt, b.sourceUrl, (b.sourceLinks") &&
   appJs.includes("sourceFold(e.source, e.reviewedAt, e.sourceUrl) + '</div>'") &&
   appJs.includes("sourceFold(f.source, f.reviewedAt, f.sourceUrl) + '</details>'") &&
   appJs.includes("sourceFold(DATA.toxicSource, DATA.toxicReviewedAt, DATA.toxicSourceUrl) + '</div>'") &&
@@ -399,23 +400,34 @@ check('v11 간식 출처 제일 하단', appJs.includes("sourceFold(f.source, f.
   appJs.includes("sourceFold(f.source, f.reviewedAt, f.sourceUrl) + '</details>'"));
 
 
-/* v12 수면 자세 5종 추가 */
-check('v12 수면 자세 8종·신규 5종·단정 없음', body.items.filter(b => b.part === '수면 자세').length === 8 &&
-  ['sleep-side','sleep-lion','sleep-wall','sleep-face-paw','sleep-nose-tail'].every(id =>
-    body.items.some(b => b.id === id && b.part === '수면 자세' && b.meaning.includes('단정하지') && b.source && b.reviewedAt && ('sourceUrl' in b))));
-check('v12 수면 자세 출처 확인 3종 PetMD·미확인 2종 명시',
-  ['sleep-side','sleep-lion','sleep-nose-tail'].every(id => {
-    const b = body.items.find(x => x.id === id);
-    return b.source.startsWith('PetMD') && b.sourceUrl === 'https://www.petmd.com/dog/general-health/dog-sleeping-positions-and-what-they-mean';
-  }) &&
-  ['sleep-wall','sleep-face-paw'].every(id => {
-    const b = body.items.find(x => x.id === id);
-    return b.source === '출처 미확인' && b.sourceUrl === null && b.meaning.includes('근거 자료를 확인하지 못해');
-  }));
-check('v12 수면 자세 건강 체크 연결 문구',
-  body.items.find(b => b.id === 'sleep-face-paw').counter.includes('눈 건강 체크') &&
-  body.items.find(b => b.id === 'sleep-nose-tail').counter.includes('건강 체크') &&
-  body.items.find(b => b.id === 'sleep-wall').counter.includes('건강 체크'));
+/* v14 콘텐츠 정리: 병합·삭제·축소·유지 */
+check('v14 병합 카드만 남고 삭제 카드 참조 없음', (() => {
+  const deleted = ['tail-wag','calming-myth','cry-repeat','teeth-chatter','grunt','sigh','sleep-superman','sleep-lion','sleep-wall','sleep-face-paw','sleep-nose-tail'];
+  const ids = sounds.map(x => x.id).concat(body.items.map(x => x.id));
+  return deleted.every(id => !ids.includes(id)) &&
+    body.items.some(b => b.id === 'tail-3factors' && b.meaning.includes('기쁨만이 아니라')) &&
+    sounds.some(x => x.id === 'relax-sound' && x.name.includes('그르렁·한숨')) &&
+    !swJs.includes('cry-repeat') && !fs.existsSync(path.join(root, 'audio/cry-repeat.mp3'));
+})());
+check('v14 반복 울음 경계 낑낑 카드 흡수', sounds.find(x => x.id === 'whine-anxiety').bodySigns.includes('자리 잡지 못함') &&
+  sounds.find(x => x.id === 'whine-need').counterSigns.includes('규칙적으로 반복'));
+check('v14 수면 3종·도넛 병합 출처 합침', body.items.filter(b => b.part === '수면 자세').map(b => b.id).join(',') === 'sleep-donut,sleep-belly,sleep-side' &&
+  body.items.find(b => b.id === 'sleep-donut').desc.includes('코를 꼬리') &&
+  body.items.find(b => b.id === 'sleep-donut').source.includes('AKC') &&
+  body.items.find(b => b.id === 'sleep-donut').source.includes('PetMD'));
+check('v14 역재채기·핥기·중독 역할 분리 축소', sounds.find(x => x.id === 'reverse-sneeze').do.includes('건강 체크') &&
+  body.items.find(b => b.id === 'licking-order').meaning.includes('건강 체크에서 판정') &&
+  !flow('poisoning').notes.join(' ').includes('먹고 나서 병원에 가야 하는 증상:') &&
+  toxic.hospitalSymptoms.length === 9);
+check('v14 낮아도 유지 항목 유지', !!flow('choking') && !!flow('poisoning') &&
+  ['vetGroom','car','thunder'].every(c => Core.WHY_CONTEXTS.some(x => x[0] === c)) &&
+  Core.WHY_CLUES.some(c => c[0] === 'senior') && Core.WHY_CLUES.some(c => c[0] === 'resourceGuard'));
+check('v14 간식 저빈도 뒤쪽 배치·공통 문구 축소', snacks.items.map(f => f.id).join(',') === 'carrot,apple,blueberry,sweet-potato,cucumber,pumpkin,green-beans,watermelon' &&
+  snacks.items.every(f => !f.how.includes('소량만') && !f.caution.includes('처음에는 조금만')) &&
+  appJs.includes('깨끗이 씻어 소량만'));
+check('v14 짧은 하울링·지루함 짖음·음수량 축소', sounds.find(x => x.id === 'howl-answer').meaning.length < 45 &&
+  sounds.find(x => x.id === 'bark-bored').meaning.length < 30 &&
+  flow('drinking').do[0].includes('필요하면 하루 동안'));
 
 console.log(`\n${pass}/${pass + fail} 통과` + (fail ? `, ${fail} 실패` : ''));
 process.exit(fail ? 1 : 0);
