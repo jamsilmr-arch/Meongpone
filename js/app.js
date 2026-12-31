@@ -51,7 +51,7 @@
       app: 'meongpone', tab: state.tab, flowId: state.flowId, hasResult: !!state.result,
       answers: Object.assign({}, state.answers), result: state.result,
       openSound: state.openSound, why: Object.assign({}, state.why),
-      soundCat: state.soundCat, bodyCat: state.bodyCat, snackCat: state.snackCat, changeMarks: state.changeMarks.slice(), scrollY: window.scrollY || 0,
+      soundCat: state.soundCat, bodyCat: state.bodyCat, breedTraitCat: state.breedTraitCat, snackCat: state.snackCat, changeMarks: state.changeMarks.slice(), scrollY: window.scrollY || 0,
       depth: currentHistory ? (currentHistory.depth || 0) : 0, detail: detail || null,
     };
   }
@@ -111,6 +111,7 @@
     if (target.why) state.why = Object.assign(state.why, target.why);
     state.soundCat = target.soundCat || '전체';
     state.bodyCat = target.bodyCat || '전체';
+    state.breedTraitCat = target.breedTraitCat || '단두종';
     state.snackCat = target.snackCat || '전체';
     state.changeMarks = target.changeMarks || [];
     document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
@@ -143,10 +144,10 @@
     else fallback();
   }
 
-  let DATA = { sounds: [], body: [], exceptions: [], health: [], snacks: [], toxicFoods: [], hospitalSymptoms: [], toxicSource: '', toxicReviewedAt: '', toxicSourceUrl: null };
+  let DATA = { sounds: [], body: [], breedTraits: [], health: [], snacks: [], toxicFoods: [], hospitalSymptoms: [], toxicSource: '', toxicReviewedAt: '', toxicSourceUrl: null };
   const state = {
     tab: 'sound',
-    soundCat: '전체', bodyCat: '전체', snackCat: '전체', openSound: null,
+    soundCat: '전체', bodyCat: '전체', breedTraitCat: '단두종', snackCat: '전체', openSound: null,
     why: { signal: null, tension: null, context: 'none', sudden: false, painTouch: false, appetiteChange: false, different: false, repeated: false, avoidance: null, resourceGuard: false, environmentChange: false, senior: false },
     flowId: null, answers: {}, result: null, changeMarks: [],
   };
@@ -246,17 +247,27 @@
           '</div>' + sourceFold(b.source, b.reviewedAt, b.sourceUrl, (b.sourceLinks || []).map(l => '<br><a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>').join('')) + '</div>';
       });
     });
-    if (state.bodyCat === '전체') {
-      html += '<div class="group-title">신체 특성 예외</div>';
-      DATA.exceptions.forEach(e => {
-        html += '<div class="card"><h3>' + esc(e.title) + '</h3><p>' + esc(e.desc) + '</p>' + sourceFold(e.source, e.reviewedAt, e.sourceUrl) + '</div>';
-      });
+    if (state.bodyCat === '전체' && DATA.breedTraits.length) {
+      if (!DATA.breedTraits.some(e => e.chip === state.breedTraitCat)) state.breedTraitCat = DATA.breedTraits[0].chip;
+      const e = DATA.breedTraits.find(x => x.chip === state.breedTraitCat);
+      html += '<div class="group-title">견종별 특성</div>' +
+        '<div class="notice">같은 신호도 견종과 신체 특성에 따라 다르게 읽을 수 있어요. 개체 차이가 있으니 평소 모습과 비교하세요.</div>' +
+        '<div class="chips">' + DATA.breedTraits.map(x => '<button class="chip' + (x.chip === state.breedTraitCat ? ' on' : '') + '" data-breed-trait="' + esc(x.chip) + '" aria-pressed="' + (x.chip === state.breedTraitCat) + '">' + esc(x.chip) + '</button>').join('') + '</div>' +
+        '<div class="card"><h3>' + esc(e.title) + ' <span class="breed-examples">' + esc(e.examples) + '</span></h3><p>' + esc(e.desc) + '</p>' +
+        '<div class="detail"><div><b>대신 볼 것</b> · ' + esc(e.watch) + '</div></div>' +
+        sourceFold(e.source, e.reviewedAt, e.sourceUrl, (e.sourceLinks || []).map(l => '<br><a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>').join('')) + '</div>';
     }
     main.innerHTML = html;
     main.querySelectorAll('[data-body-cat]').forEach(b => b.onclick = () => {
       if (state.bodyCat === b.dataset.bodyCat) return;
       state.bodyCat = b.dataset.bodyCat;
       renderBody(); pushHistory(); window.scrollTo(0, 0);
+    });
+    main.querySelectorAll('[data-breed-trait]').forEach(b => b.onclick = () => {
+      if (state.breedTraitCat === b.dataset.breedTrait) return;
+      const scrollY = window.scrollY || 0;
+      state.breedTraitCat = b.dataset.breedTrait;
+      renderBody(); pushHistory(); window.scrollTo(0, scrollY);
     });
     enhanceDetails();
   }
@@ -535,7 +546,7 @@
         fetch('data/toxic-foods.json').then(r => r.json()),
         fetch('data/snacks.json').then(r => r.json()),
       ]);
-      DATA = { sounds: sounds.items, body: body.items, exceptions: body.exceptions, health: health.items, snacks: snacks.items,
+      DATA = { sounds: sounds.items, body: body.items, breedTraits: body.breedTraits, health: health.items, snacks: snacks.items,
         toxicFoods: toxic.items, hospitalSymptoms: toxic.hospitalSymptoms, toxicSource: toxic.source, toxicReviewedAt: toxic.reviewedAt, toxicSourceUrl: toxic.sourceUrl || null };
       const saved = history.state;
       if (saved && saved.app === 'meongpone') {
