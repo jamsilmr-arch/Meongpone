@@ -18,11 +18,13 @@
 html,body{margin:0;padding:0}
 body{font-family:system-ui,-apple-system,'Segoe UI','Malgun Gothic',sans-serif;background:var(--bg);color:var(--ink);width:100%}
 header{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 20px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
-.mark{width:52px;height:52px;border-radius:14px;object-fit:cover;display:block;flex:0 0 auto}
+.mark{width:68px;height:68px;padding:5px;border-radius:16px;object-fit:contain;overflow:visible;background:#F7F2E6;display:block;flex:0 0 auto}
+.brand{min-width:0}
 .word{font-size:34px;line-height:1;font-weight:950;letter-spacing:-.085em}
 .word span{color:var(--caramel)}
-.sub{font-size:12px;color:var(--muted);margin-top:6px;font-weight:700}
-.ver{margin-left:auto;font-size:11px;font-weight:900;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:6px 9px;border-radius:999px}
+.sub{font-size:12px;color:var(--muted);margin-top:6px;font-weight:700;white-space:nowrap}
+.ver{margin-left:auto;font-size:11px;font-weight:900;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:6px 9px;border-radius:999px;flex:0 0 auto}
+@media(max-width:380px){header{padding-left:16px;padding-right:16px;gap:10px}.mark{width:62px;height:62px}.word{font-size:31px}.sub{font-size:11px}}
 main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));width:100%}
 .view{display:none}.view.on{display:block}
 h1{font-size:23px;font-weight:950;letter-spacing:-.04em;margin:2px 0 4px}
@@ -141,9 +143,9 @@ nav button.on svg{color:#B96F24}
 </head>
 <body>
 <header>
-  <img class="mark" src="icon-192.png" alt="멍포네 로고" width="52" height="52">
-  <div><div class="word">멍포네<span>.</span></div><div class="sub">강아지 소리·동작·건강 신호 사전</div></div>
-  <div class="ver">v18</div>
+  <img class="mark" src="icon-512.png" alt="멍포네 로고" width="68" height="68">
+  <div class="brand"><div class="word">멍포네<span>.</span></div><div class="sub">강아지 소리·동작·건강 신호 사전</div></div>
+  <div class="ver">v19</div>
 </header>
 <main id="main"></main>
 <nav id="nav" aria-label="주 메뉴">
