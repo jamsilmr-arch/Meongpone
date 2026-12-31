@@ -51,7 +51,7 @@
       app: 'meongpone', tab: state.tab, flowId: state.flowId, hasResult: !!state.result,
       answers: Object.assign({}, state.answers), result: state.result,
       openSound: state.openSound, why: Object.assign({}, state.why),
-      soundCat: state.soundCat, bodyCat: state.bodyCat, changeMarks: state.changeMarks.slice(), scrollY: window.scrollY || 0,
+      soundCat: state.soundCat, bodyCat: state.bodyCat, snackCat: state.snackCat, changeMarks: state.changeMarks.slice(), scrollY: window.scrollY || 0,
       depth: currentHistory ? (currentHistory.depth || 0) : 0, detail: detail || null,
     };
   }
@@ -111,6 +111,7 @@
     if (target.why) state.why = Object.assign(state.why, target.why);
     state.soundCat = target.soundCat || '전체';
     state.bodyCat = target.bodyCat || '전체';
+    state.snackCat = target.snackCat || '전체';
     state.changeMarks = target.changeMarks || [];
     document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
     currentHistory = target;
@@ -142,10 +143,10 @@
     else fallback();
   }
 
-  let DATA = { sounds: [], body: [], exceptions: [], health: [], toxicFoods: [], hospitalSymptoms: [], toxicSource: '', toxicReviewedAt: '', toxicSourceUrl: null };
+  let DATA = { sounds: [], body: [], exceptions: [], health: [], snacks: [], toxicFoods: [], hospitalSymptoms: [], toxicSource: '', toxicReviewedAt: '', toxicSourceUrl: null };
   const state = {
     tab: 'sound',
-    soundCat: '전체', bodyCat: '전체', openSound: null,
+    soundCat: '전체', bodyCat: '전체', snackCat: '전체', openSound: null,
     why: { signal: null, tension: null, context: 'none', sudden: false, painTouch: false, appetiteChange: false, different: false, repeated: false, avoidance: null, resourceGuard: false, environmentChange: false, senior: false },
     flowId: null, answers: {}, result: null, changeMarks: [],
   };
@@ -275,12 +276,6 @@
     });
     html += '<div class="q">2. 몸은 어떤가요?</div><div class="opts">' +
       TENSIONS.map(([id, label, sub]) => '<button class="opt' + (w.tension === id ? ' on' : '') + '" data-tension="' + id + '" aria-pressed="' + (w.tension === id ? 'true' : 'false') + '">' + label + '<small>' + sub + '</small></button>').join('') + '</div>';
-    if (!w.signal || !w.tension) {
-      const guide = !w.signal && !w.tension
-        ? '신호와 몸 긴장도를 고르면 해석을 보여줘요.'
-        : (!w.signal ? '신호를 고르면 해석을 보여줘요.' : '몸 긴장도를 고르면 해석을 보여줘요.');
-      html += '<div class="notice">' + guide + ' 선택한 칩을 다시 누르면 선택이 취소돼요.</div>';
-    }
     if (w.signal && w.tension) {
       const r = Core.interpretWhy(w.signal, w.tension, w);
       html += '<div class="result"><div class="k">종합 해석 1차 결과</div><h3>' + esc(r.ranked[0].title) + '일 수 있어요</h3>' +
@@ -348,21 +343,9 @@
       html += '<div class="group-title">' + esc(cat) + '</div><div class="grid">' +
         list.map(f => '<button class="item" data-flow="' + esc(f.id) + '">' + esc(f.title) + '<small>' + esc(f.subtitle) + '</small></button>').join('') + '</div>';
     });
-    const foods = DATA.toxicFoods;
-    if (foods.length) {
-      html += '<div class="group-title">절대 먹으면 안 되는 음식</div>' +
-        '<div class="notice">먹었다면 종류·양·먹은 시간·체중을 확인해 병원에 전화하세요. 안전한 양은 이 앱에서 판정하지 않아요. 구토 유도는 수의사 지시 없이 하지 마세요. 자일리톨·포도·초콜릿 등은 증상이 아직 없어도 기다리지 말고 바로 전화 상담하세요.</div>' +
-        foods.map(f => '<details class="card"><summary><b>' + esc(f.name) + '</b> <span class="tag">' + esc(f.level) + '</span></summary>' +
-          '<p><b>왜 위험한가요</b><br>' + esc(f.why) + '</p>' +
-          '<p><b>나타날 수 있는 증상</b><br>' + esc(f.symptoms) + '</p>' +
-          '<p><b>발현 시점</b><br>' + esc(f.onset) + '</p>' +
-          '<p><b>바로 할 행동</b><br>' + esc(f.action) + '</p>' +
-          sourceFold(f.source, f.reviewedAt, f.sourceUrl) + '</details>').join('') +
-        '<div class="card"><h3>먹고 나서 병원에 가야 하는 증상</h3><p>' + DATA.hospitalSymptoms.map(esc).join(' · ') +
-        '<br>이 증상이 있으면 중독 상세 체크에서 지금 응급/오늘 병원 등급으로 연결돼요.</p>' +
-        '<div class="actions"><button class="primary" data-flow="poisoning">중독 상세 체크 열기</button></div>' +
-        sourceFold(DATA.toxicSource, DATA.toxicReviewedAt, DATA.toxicSourceUrl) + '</div>';
-    }
+    html += '<div class="group-title">음식·중독 확인</div>' +
+      '<div class="card"><p>좋은 간식과 절대 먹으면 안 되는 음식, 먹고 나서 병원에 가야 하는 증상은 간식 탭에서 따로 확인할 수 있어요. 중독이 의심되면 위의 중독 상세 체크를 먼저 여세요.</p>' +
+      '<div class="actions"><button class="secondary" id="toSnack">간식 탭에서 금지 음식 보기</button></div></div>';
     const CHANGE_MARKS = ['갑자기 조용해짐', '밥을 남김', '걷는 모습이 달라짐', '잠자는 시간이 달라짐', '물을 더 마심', '화장실 횟수가 달라짐'];
     html += '<div class="group-title">평소와 달라짐 기록</div>' +
       '<div class="card"><p>평소와 달라진 모습이 보이면 골라서 기록으로 남겨보세요. 병원에서는 긴장해서 증상이 안 보일 수 있으니, 집에서 찍은 짧은 영상도 함께 보여주세요. 단, 응급 신호가 있으면 체크보다 병원이 먼저예요.</p>' +
@@ -383,6 +366,8 @@
     }
     main.innerHTML = html;
     main.querySelectorAll('[data-flow]').forEach(b => b.onclick = () => openFlow(b.dataset.flow));
+    const toSnackBtn = document.getElementById('toSnack');
+    if (toSnackBtn) toSnackBtn.onclick = () => switchTab('snack');
     main.querySelectorAll('[data-change]').forEach(b => b.onclick = () => {
       const m = b.dataset.change;
       state.changeMarks = state.changeMarks.includes(m) ? state.changeMarks.filter(x => x !== m) : state.changeMarks.concat(m);
@@ -477,8 +462,56 @@
     enhanceDetails();
   }
 
+
+  /* ---------- 간식 ---------- */
+  function toxicCard(f) {
+    const cls = f.level === '주의' ? 'caution' : 'ban';
+    return '<details class="card"><summary><b>' + esc(f.name) + '</b> <span class="tag ' + cls + '">' + esc(f.level) + '</span></summary>' +
+      '<p><b>왜 위험한가요</b><br>' + esc(f.why) + '</p>' +
+      '<p><b>나타날 수 있는 증상</b><br>' + esc(f.symptoms) + '</p>' +
+      '<p><b>발현 시점</b><br>' + esc(f.onset) + '</p>' +
+      '<p><b>바로 할 행동</b><br>' + esc(f.action) + '</p>' +
+      sourceFold(f.source, f.reviewedAt, f.sourceUrl) + '</details>';
+  }
+  function renderSnack() {
+    const cats = ['전체', '좋은 간식', '주의', '절대 금지'];
+    if (!cats.includes(state.snackCat)) state.snackCat = '전체';
+    const show = c => state.snackCat === '전체' || state.snackCat === c;
+    let html = '<h1>간식</h1><div class="desc">줘도 되는 간식과 절대 먹이면 안 되는 음식을 나눠서 확인하세요.</div>' +
+      '<div class="notice">간식은 하루 칼로리의 일부로만 주세요. 처음 주는 음식은 조금만 주고 알레르기 반응과 변 변화를 확인하세요. 양은 강아지 크기와 건강 상태에 따라 달라 이 앱에서 정확한 급여량을 정하지 않아요.</div>' +
+      '<div class="chips">' + cats.map(c => '<button class="chip' + (c === state.snackCat ? ' on' : '') + '" data-snack-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>';
+    if (show('좋은 간식')) {
+      html += '<div class="group-title">좋은 간식</div>' + DATA.snacks.map(f =>
+        '<div class="card"><span class="tag good">좋은 간식</span><h3>' + esc(f.name) + '</h3>' +
+        '<div class="detail"><div><b>주는 방법</b> · ' + esc(f.how) + '</div>' +
+        '<div><b>주의점</b> · ' + esc(f.caution) + '</div></div>' +
+        sourceFold(f.source, f.reviewedAt, f.sourceUrl) + '</div>').join('');
+    }
+    if (show('주의')) {
+      html += '<div class="group-title">주의</div>' +
+        DATA.toxicFoods.filter(f => f.level === '주의').map(toxicCard).join('');
+    }
+    if (show('절대 금지')) {
+      html += '<div class="group-title">절대 금지</div>' +
+        '<div class="notice">먹었다면 종류·양·먹은 시간·체중을 확인해 병원에 전화하세요. 안전한 양은 이 앱에서 판정하지 않아요. 구토 유도는 수의사 지시 없이 하지 마세요. 자일리톨·포도·초콜릿 등은 증상이 아직 없어도 기다리지 말고 바로 전화 상담하세요.</div>' +
+        DATA.toxicFoods.filter(f => f.level === '절대 금지').map(toxicCard).join('') +
+        '<div class="card"><h3>먹고 나서 병원에 가야 하는 증상</h3><p>' + DATA.hospitalSymptoms.map(esc).join(' · ') +
+        '<br>이 증상이 있으면 중독 상세 체크에서 지금 응급/오늘 병원 등급으로 연결돼요.</p>' +
+        '<div class="actions"><button class="primary" data-flow="poisoning">중독 상세 체크 열기</button></div>' +
+        sourceFold(DATA.toxicSource, DATA.toxicReviewedAt, DATA.toxicSourceUrl) + '</div>';
+    }
+    main.innerHTML = html;
+    main.querySelectorAll('[data-snack-cat]').forEach(b => b.onclick = () => {
+      if (state.snackCat === b.dataset.snackCat) return;
+      state.snackCat = b.dataset.snackCat;
+      renderSnack(); pushHistory(); window.scrollTo(0, 0);
+    });
+    main.querySelectorAll('[data-flow]').forEach(b => b.onclick = () => openHealthFromWhy(b.dataset.flow));
+    enhanceDetails();
+  }
+
   /* ---------- 탭 ---------- */
-  const RENDER = { sound: renderSound, body: renderBody, why: renderWhy, health: renderHealth };
+  const RENDER = { sound: renderSound, body: renderBody, why: renderWhy, health: renderHealth, snack: renderSnack };
   function switchTab(tab) {
     if (state.tab === tab && !state.flowId) return;
     stopAudio();
@@ -494,13 +527,14 @@
   /* ---------- 데이터 로드 ---------- */
   async function load() {
     try {
-      const [sounds, body, health, toxic] = await Promise.all([
+      const [sounds, body, health, toxic, snacks] = await Promise.all([
         fetch('data/sounds.json').then(r => r.json()),
         fetch('data/body-signals.json').then(r => r.json()),
         fetch('data/health-flows.json').then(r => r.json()),
         fetch('data/toxic-foods.json').then(r => r.json()),
+        fetch('data/snacks.json').then(r => r.json()),
       ]);
-      DATA = { sounds: sounds.items, body: body.items, exceptions: body.exceptions, health: health.items,
+      DATA = { sounds: sounds.items, body: body.items, exceptions: body.exceptions, health: health.items, snacks: snacks.items,
         toxicFoods: toxic.items, hospitalSymptoms: toxic.hospitalSymptoms, toxicSource: toxic.source, toxicReviewedAt: toxic.reviewedAt, toxicSourceUrl: toxic.sourceUrl || null };
       const saved = history.state;
       if (saved && saved.app === 'meongpone') {
