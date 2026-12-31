@@ -135,7 +135,7 @@ check('v2-7c 잠깐 갸우뚱 → 관찰', h.grade === '집에서 관찰');
 
 const appJs = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
 check('v2-8 소리 재생 반응 주의 문구', appJs.includes('동정심이라고 단정하지') && appJs.includes('재생을 중단'));
-check('v2-9 평소와 달라짐 기록 UI+영상 팁', appJs.includes('평소와 달라짐 기록') && appJs.includes('짧은 영상') && appJs.includes('기록보다 병원이 먼저'));
+check('v2-9 평소와 달라짐 기록+영상 팁', appJs.includes('평소와 달라짐 기록') && appJs.includes('짧은 영상') && appJs.includes('체크보다 병원이 먼저'));
 
 check('v2-10 카밍 시그널 오해 카드', body.items.some(b => b.id === 'calming-myth'));
 r = Core.interpretWhy('body', 'crouched', { context: 'stranger' });
@@ -158,7 +158,7 @@ check('v2-16 중독 방금 먹음 → 지금 응급', h.grade === '지금 응급
 check('v2-16b 중독 기록 4가지·안심 문구 없음', flow('poisoning').notes.join(' ').includes('종류') && !allText.includes('대부분 생존'));
 
 check('v2 금지 항목 없음', !allText.includes('항문낭을 짜') && !allText.includes('굶기') && !allText.includes('이온음료'));
-check('헤더·SW 버전은 v4로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v4') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v4'"));
+check('헤더·SW 버전은 v6로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v6') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v6'"));
 
 const toxic = JSON.parse(fs.readFileSync(path.join(root, 'data/toxic-foods.json'), 'utf8'));
 check('v2-16c 금지 음식 목록 16종 존재', toxic.items.length === 16 && ['chocolate', 'xylitol', 'grapes', 'allium', 'macadamia', 'alcohol', 'caffeine', 'cooked-bones', 'corn-cob', 'yeast-dough', 'moldy-food', 'salt', 'nutmeg', 'fruit-pits', 'raw-salmon', 'avocado'].every(id => toxic.items.some(f => f.id === id)));
@@ -229,12 +229,6 @@ r = Core.interpretWhy('belly','crouched',{context:'guest',avoidance:'cannot'});
 check('v3 배 보이기 불안 구분', r.ranked[0].id === 'appeasement');
 r = Core.interpretWhy('paw','loose',{context:'meal'});
 check('v3 앞발 치기 단정 없는 요구 해석', r.ranked[0].id === 'need-attention' && r.ranked.every(x => x.fit && x.unfit && x.do && x.dont));
-const whySummary = Core.buildWhySummary(
-  {signal:'pace',tension:'stiff',context:'bedtime',different:true,senior:true,avoidance:'cannot'},
-  Core.interpretWhy('pace','stiff',{context:'bedtime',different:true,senior:true,avoidance:'cannot'}),
-  new Date(2026,11,31,18,0));
-check('v3 종합 해석 기록 요약 저장 형식', whySummary.includes('[멍포네 종합 해석 기록]') && whySummary.includes('신호: 서성임') &&
-  whySummary.includes('건강 체크 연결') && appJs.includes("title: '종합 해석'") && appJs.includes('종합 해석 기록 저장'));
 check('v3 종합 해석 그룹핑·첫 화면 2입력 유지', appJs.includes('signal-fold') && appJs.includes('WHY_SIGNAL_GROUPS') && appJs.includes('신호와 몸 긴장도 두 가지'));
 
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -262,8 +256,57 @@ check('v3 iOS 스와이프 차단 코드 없음', !appJs.includes('preventDefaul
 check('v4 검색창·검색 상태·필터 제거', !appJs.includes('soundSearch') && !appJs.includes('bodySearch') &&
   !appJs.includes('healthSearch') && !appJs.includes('soundQuery') && !appJs.includes('bodyQuery') &&
   !appJs.includes('healthQuery') && !indexHtml.includes('class="search"') && !indexHtml.includes('.search{'));
-check('v4 버전 표시·캐시', indexHtml.includes('<div class="ver">v4</div>') &&
-  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v4';"));
+check('v6 버전 표시·캐시', indexHtml.includes('<div class="ver">v6</div>') &&
+  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v6';"));
+check('v4 기록 저장 기능 유지', appJs.includes('loadRecords') && appJs.includes('saveRecords') &&
+  appJs.includes('REC_KEY') && appJs.includes('saveRecord') && appJs.includes('saveWhyRecord') &&
+  appJs.includes('saveChange') && appJs.includes('changeMarks') && appJs.includes('내 기록') &&
+  appJs.includes('기록 전체 삭제') && appJs.includes('localStorage.setItem') && appJs.includes('localStorage.getItem') &&
+  indexHtml.includes('.record{') && indexHtml.includes('.del{') && typeof Core.buildWhySummary === 'function' &&
+  !appJs.includes("localStorage.removeItem('meongpone.records.v1')"));
+const whySummary = Core.buildWhySummary(
+  { signalLabel: '낑낑거림', tensionLabel: '웅크렸어요', contextLabel: '혼자 있을 때', clues: ['갑자기 시작됐어요'] },
+  Core.interpretWhy('whine', 'crouched', { context: 'alone', sudden: true }), new Date(2026, 11, 31, 17, 56));
+check('v4 종합 해석 기록 요약 생성', whySummary.includes('[멍포네 종합 해석 기록]') &&
+  whySummary.includes('기록 시간: 2026-12-31 17:56') && whySummary.includes('신호: 낑낑거림') &&
+  whySummary.includes('가능한 해석:'));
+const vetSummary = Core.buildVetSummary(flow('cough'),
+  Core.evaluateHealth(flow('cough'), { specific0: 'o0', general: 'normal', emergency: 'none' }),
+  new Date(2026, 11, 31, 17, 56));
+check('v4 병원용 요약 기록 시간 표기·복사 유지', vetSummary.includes('기록 시간: 2026-12-31 17:56') &&
+  appJs.includes('copySummary') && appJs.includes('요약 복사'));
+
+/* v5 동작 카테고리 칩 */
+const bodyCounts = {};
+body.items.forEach(b => { bodyCounts[b.part] = (bodyCounts[b.part] || 0) + 1; });
+check('v5 동작 카테고리별 개수 전체28 귀4 꼬리4 눈·입5 자세3 대표조합9 수면3',
+  body.items.length === 28 && bodyCounts['귀'] === 4 && bodyCounts['꼬리'] === 4 &&
+  bodyCounts['눈·입'] === 5 && bodyCounts['자세'] === 3 && bodyCounts['대표 조합'] === 9 &&
+  bodyCounts['수면 자세'] === 3 && Object.keys(bodyCounts).length === 6);
+check('v5 동작 칩 순서·필터·예외 전체에서만 표시',
+  appJs.includes("['전체', '귀', '꼬리', '눈·입', '자세', '대표 조합', '수면 자세']") &&
+  appJs.includes('data-body-cat') &&
+  appJs.includes("state.bodyCat === '전체' || part === state.bodyCat") &&
+  appJs.includes("if (state.bodyCat === '전체') {\n      html += '<div class=\"group-title\">신체 특성 예외</div>';"));
+check('v5 동작 칩 히스토리 스냅샷·복원·같은 칩 재선택 비누적',
+  appJs.includes('bodyCat: state.bodyCat') &&
+  appJs.includes("state.bodyCat = target.bodyCat || '전체';") &&
+  appJs.includes('if (state.bodyCat === b.dataset.bodyCat) return;') &&
+  appJs.includes('renderBody(); pushHistory();'));
+
+/* v6 앱 아이콘 */
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+check('v6 manifest 아이콘 192/512 any + 512 maskable PNG',
+  manifest.icons.length === 3 &&
+  manifest.icons.some(i => i.src === 'icon-192.png' && i.sizes === '192x192' && i.purpose === 'any') &&
+  manifest.icons.some(i => i.src === 'icon-512.png' && i.sizes === '512x512' && i.purpose === 'any') &&
+  manifest.icons.some(i => i.src === 'icon-maskable-512.png' && i.sizes === '512x512' && i.purpose === 'maskable') &&
+  manifest.icons.every(i => fs.existsSync(path.join(root, i.src))));
+check('v6 favicon·apple-touch-icon 새 아이콘, SW 캐시 포함',
+  indexHtml.includes('<link rel="icon" href="icon-192.png" type="image/png">') &&
+  indexHtml.includes('<link rel="apple-touch-icon" href="icon-192.png">') &&
+  ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].every(f =>
+    fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("'" + f + "'")));
 
 console.log(`\n${pass}/${pass + fail} 통과` + (fail ? `, ${fail} 실패` : ''));
 process.exit(fail ? 1 : 0);
