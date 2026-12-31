@@ -12,7 +12,7 @@
   }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  let DATA = { sounds: [], body: [], exceptions: [], health: [] };
+  let DATA = { sounds: [], body: [], exceptions: [], health: [], toxicFoods: [], hospitalSymptoms: [], toxicSource: '', toxicReviewedAt: '' };
   const state = {
     tab: 'sound',
     soundQuery: '', soundCat: '전체', openSound: null,
@@ -180,6 +180,21 @@
       html += '<div class="group-title">' + esc(cat) + '</div><div class="grid">' +
         list.map(f => '<button class="item" data-flow="' + esc(f.id) + '">' + esc(f.title) + '<small>' + esc(f.subtitle) + '</small></button>').join('') + '</div>';
     });
+    const foods = DATA.toxicFoods.filter(f => !q || (f.name + f.why).includes(q));
+    if (foods.length) {
+      html += '<div class="group-title">절대 먹으면 안 되는 음식</div>' +
+        '<div class="notice">먹었다면 종류·양·먹은 시간·체중을 기록해 병원에 전화하세요. 안전한 양은 이 앱에서 판정하지 않아요. 구토 유도는 수의사 지시 없이 하지 마세요. 자일리톨·포도·초콜릿 등은 증상이 아직 없어도 기다리지 말고 바로 전화 상담하세요.</div>' +
+        foods.map(f => '<details class="card"><summary><b>' + esc(f.name) + '</b> <span class="tag">' + esc(f.level) + '</span></summary>' +
+          '<p><b>왜 위험한가요</b><br>' + esc(f.why) + '</p>' +
+          '<p><b>나타날 수 있는 증상</b><br>' + esc(f.symptoms) + '</p>' +
+          '<p><b>발현 시점</b><br>' + esc(f.onset) + '</p>' +
+          '<p><b>바로 할 행동</b><br>' + esc(f.action) + '</p>' +
+          '<p class="source">출처: ' + esc(f.source) + ' · 검토일 ' + esc(f.reviewedAt) + '</p></details>').join('') +
+        '<div class="card"><h3>먹고 나서 병원에 가야 하는 증상</h3><p>' + DATA.hospitalSymptoms.map(esc).join(' · ') +
+        '<br>이 증상이 있으면 중독 상세 체크에서 지금 응급/오늘 병원 등급으로 연결돼요.</p>' +
+        '<div class="actions"><button class="primary" data-flow="poisoning">중독 상세 체크 열기</button></div>' +
+        '<p class="source">출처: ' + esc(DATA.toxicSource) + ' · 검토일 ' + esc(DATA.toxicReviewedAt) + '</p></div>';
+    }
     const CHANGE_MARKS = ['갑자기 조용해짐', '밥을 남김', '걷는 모습이 달라짐', '잠자리·수면이 달라짐', '반응이 둔해짐', '숨는 시간이 늘음'];
     html += '<div class="group-title">평소와 달라짐 기록</div>' +
       '<div class="card"><p>평소와 달라진 점을 골라 기록해두면 진료에 도움이 돼요. 병원에서는 긴장해서 증상이 안 보일 수 있으니, 집에서 찍은 짧은 영상도 함께 보여주세요. 단, 응급 신호가 있으면 기록보다 병원이 먼저예요.</p>' +
@@ -316,12 +331,14 @@
   /* ---------- 데이터 로드 ---------- */
   async function load() {
     try {
-      const [sounds, body, health] = await Promise.all([
+      const [sounds, body, health, toxic] = await Promise.all([
         fetch('data/sounds.json').then(r => r.json()),
         fetch('data/body-signals.json').then(r => r.json()),
         fetch('data/health-flows.json').then(r => r.json()),
+        fetch('data/toxic-foods.json').then(r => r.json()),
       ]);
-      DATA = { sounds: sounds.items, body: body.items, exceptions: body.exceptions, health: health.items };
+      DATA = { sounds: sounds.items, body: body.items, exceptions: body.exceptions, health: health.items,
+        toxicFoods: toxic.items, hospitalSymptoms: toxic.hospitalSymptoms, toxicSource: toxic.source, toxicReviewedAt: toxic.reviewedAt };
       RENDER[state.tab]();
     } catch (e) {
       main.innerHTML = '<div class="empty">데이터를 불러오지 못했어요. 새로고침해주세요.</div>';

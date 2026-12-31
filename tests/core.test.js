@@ -158,7 +158,21 @@ check('v2-16 중독 방금 먹음 → 지금 응급', h.grade === '지금 응급
 check('v2-16b 중독 기록 4가지·안심 문구 없음', flow('poisoning').notes.join(' ').includes('종류') && !allText.includes('대부분 생존'));
 
 check('v2 금지 항목 없음', !allText.includes('항문낭을 짜') && !allText.includes('굶기') && !allText.includes('이온음료'));
-check('v2 헤더·SW 버전', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v2') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v2'"));
+check('v2 헤더·SW 버전', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v2') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v2.1'"));
+
+const toxic = JSON.parse(fs.readFileSync(path.join(root, 'data/toxic-foods.json'), 'utf8'));
+check('v2-16c 금지 음식 목록 16종 존재', toxic.items.length === 16 && ['chocolate', 'xylitol', 'grapes', 'allium', 'macadamia', 'alcohol', 'caffeine', 'cooked-bones', 'corn-cob', 'yeast-dough', 'moldy-food', 'salt', 'nutmeg', 'fruit-pits', 'raw-salmon', 'avocado'].every(id => toxic.items.some(f => f.id === id)));
+check('v2-16d 음식별 이유·증상·발현·행동·출처', toxic.items.every(f => f.why && f.symptoms && f.onset && f.action && f.source && f.reviewedAt));
+check('v2-16e 아보카도·육두구·생연어는 주의 구분', ['avocado', 'nutmeg', 'raw-salmon'].every(id => toxic.items.find(f => f.id === id).level === '주의') && toxic.items.find(f => f.id === 'raw-salmon').why.includes('지역 한정'));
+check('v2-16f 병원 증상 목록 9종', toxic.hospitalSymptoms.length === 9 && toxic.hospitalSymptoms.join(' ').includes('황달'));
+h = Core.evaluateHealth(flow('poisoning'), { onset: 'o1', specific0: 'o2', specific1: 'o0', specific2: 'o3', general: 'normal', emergency: 'none' });
+check('v2-16g 중독 떨림·경련 → 지금 응급', h.grade === '지금 응급');
+h = Core.evaluateHealth(flow('poisoning'), { onset: 'o1', specific0: 'o2', specific1: 'o0', specific2: 'o1', general: 'normal', emergency: 'none' });
+check('v2-16h 중독 반복 구토·설사 → 오늘 병원', h.grade === '오늘 병원');
+const toxicText = JSON.stringify(toxic) + JSON.stringify(flow('poisoning'));
+check('v2-16i 안전량 판정 문구 없음', !/괜찮은 양|이 정도면 괜찮|조금이면 괜찮|먹어도 괜찮/.test(toxicText) && toxicText.includes('안전한 양을 이 앱에서 판정하지'));
+check('v2-16j 구토 유도 금지·증상 전 전화 안내', toxicText.includes('구토 유도는 수의사 지시 없이') && toxicText.includes('증상이 아직 없어도 기다리지 말고 바로 전화'));
+check('v2-16k 건강 탭 금지 음식 섹션', appJs.includes('절대 먹으면 안 되는 음식') && appJs.includes('먹고 나서 병원에 가야 하는 증상'));
 
 console.log(`\n${pass}/${pass + fail} 통과` + (fail ? `, ${fail} 실패` : ''));
 process.exit(fail ? 1 : 0);
