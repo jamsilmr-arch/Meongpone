@@ -158,7 +158,7 @@ check('v2-16 중독 방금 먹음 → 지금 응급', h.grade === '지금 응급
 check('v2-16b 중독 기록 4가지·안심 문구 없음', flow('poisoning').notes.join(' ').includes('종류') && !allText.includes('대부분 생존'));
 
 check('v2 금지 항목 없음', !allText.includes('항문낭을 짜') && !allText.includes('굶기') && !allText.includes('이온음료'));
-check('헤더·SW 버전은 v8로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v8') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v8'"));
+check('헤더·SW 버전은 v9로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v9') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v9'"));
 
 const toxic = JSON.parse(fs.readFileSync(path.join(root, 'data/toxic-foods.json'), 'utf8'));
 check('v2-16c 금지 음식 목록 16종 존재', toxic.items.length === 16 && ['chocolate', 'xylitol', 'grapes', 'allium', 'macadamia', 'alcohol', 'caffeine', 'cooked-bones', 'corn-cob', 'yeast-dough', 'moldy-food', 'salt', 'nutmeg', 'fruit-pits', 'raw-salmon', 'avocado'].every(id => toxic.items.some(f => f.id === id)));
@@ -229,7 +229,7 @@ r = Core.interpretWhy('belly','crouched',{context:'guest',avoidance:'cannot'});
 check('v3 배 보이기 불안 구분', r.ranked[0].id === 'appeasement');
 r = Core.interpretWhy('paw','loose',{context:'meal'});
 check('v3 앞발 치기 단정 없는 요구 해석', r.ranked[0].id === 'need-attention' && r.ranked.every(x => x.fit && x.unfit && x.do && x.dont));
-check('v3 종합 해석 그룹핑·첫 화면 2입력 유지', appJs.includes('signal-fold') && appJs.includes('WHY_SIGNAL_GROUPS') && appJs.includes('신호와 몸 긴장도 두 가지'));
+check('v3 종합 해석 그룹핑·첫 화면 2입력 유지', appJs.includes('WHY_SIGNAL_GROUPS') && appJs.includes('signal-group-label') && appJs.includes('신호와 몸 긴장도 두 가지'));
 
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 check('v3 메뉴명 종합 해석·옛 이름 없음', indexHtml.includes('aria-label="종합 해석"') && indexHtml.includes('<span>종합 해석</span>') &&
@@ -256,8 +256,8 @@ check('v3 iOS 스와이프 차단 코드 없음', !appJs.includes('preventDefaul
 check('v4 검색창·검색 상태·필터 제거', !appJs.includes('soundSearch') && !appJs.includes('bodySearch') &&
   !appJs.includes('healthSearch') && !appJs.includes('soundQuery') && !appJs.includes('bodyQuery') &&
   !appJs.includes('healthQuery') && !indexHtml.includes('class="search"') && !indexHtml.includes('.search{'));
-check('v8 버전 표시·캐시', indexHtml.includes('<div class="ver">v8</div>') &&
-  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v8';"));
+check('v9 버전 표시·캐시', indexHtml.includes('<div class="ver">v9</div>') &&
+  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v9';"));
 check('v4 기록 저장 기능 유지', appJs.includes('loadRecords') && appJs.includes('saveRecords') &&
   appJs.includes('REC_KEY') && appJs.includes('saveRecord') && appJs.includes('saveWhyRecord') &&
   appJs.includes('saveChange') && appJs.includes('changeMarks') && appJs.includes('내 기록') &&
@@ -331,6 +331,27 @@ check('v7 전 카드 출처 마지막·구분선', appJs.includes("sourceFold(b.
   appJs.includes("sourceFold(f.source, f.reviewedAt, f.sourceUrl) + '</details>'") &&
   appJs.includes("sourceFold(DATA.toxicSource, DATA.toxicReviewedAt, DATA.toxicSourceUrl) + '</div>'") &&
   indexHtml.includes('details.source-fold{margin-top:13px;border-top:1px solid var(--surface);padding-top:10px}'));
+
+
+/* v9 종합 해석 신호 펼침·칩 재클릭 취소 */
+check('v9 동작 신호 접기 제거·소리4 동작12 전부 펼침', !appJs.includes('signal-fold') &&
+  !indexHtml.includes('signal-fold') &&
+  Core.WHY_SIGNAL_GROUPS.length === 2 &&
+  Core.WHY_SIGNAL_GROUPS[0].label === '소리' && Core.WHY_SIGNAL_GROUPS[0].signals.length === 4 &&
+  Core.WHY_SIGNAL_GROUPS[1].label === '동작' && Core.WHY_SIGNAL_GROUPS[1].signals.length === 12 &&
+  appJs.includes("html += '<div class=\"signal-group-label\">' + esc(g.label) + '</div>' + buttons;"));
+check('v9 신호·몸 긴장도·상황 재클릭 취소', appJs.includes('w.signal = w.signal === b.dataset.signal ? null : b.dataset.signal') &&
+  appJs.includes('w.tension = w.tension === b.dataset.tension ? null : b.dataset.tension') &&
+  appJs.includes('w.context = w.context === b.dataset.context ? null : b.dataset.context'));
+check('v9 추가 단서·피할 수 있는지 재클릭 취소 유지', appJs.includes('w[k] = !w[k]') &&
+  appJs.includes('w.avoidance = w.avoidance === b.dataset.avoidance ? null : b.dataset.avoidance'));
+check('v9 신호·몸 긴장도 미선택 시 결과 대신 안내', appJs.includes('if (!w.signal || !w.tension)') &&
+  appJs.includes('신호와 몸 긴장도를 고르면 해석을 보여줘요.') &&
+  appJs.includes('신호를 고르면 해석을 보여줘요.') &&
+  appJs.includes('몸 긴장도를 고르면 해석을 보여줘요.') &&
+  appJs.includes('선택한 칩을 다시 누르면 선택이 취소돼요.'));
+check('v9 상황 취소 시 추가 단서 펼침 판정·기록 저장 유지', appJs.includes("(!!w.context && w.context !== 'none')") &&
+  appJs.includes('saveWhyRecord') && appJs.includes('Core.buildWhySummary'));
 
 console.log(`\n${pass}/${pass + fail} 통과` + (fail ? `, ${fail} 실패` : ''));
 process.exit(fail ? 1 : 0);
