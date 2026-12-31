@@ -134,7 +134,7 @@ h = Core.evaluateHealth(flow('ear'), { specific0: 'o0', specific1: 'o0', general
 check('v2-7c 잠깐 갸우뚱 → 관찰', h.grade === '집에서 관찰');
 
 const appJs = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
-check('v2-8 소리 재생 반응 주의 문구', appJs.includes('동정심이라고 단정하지') && appJs.includes('재생을 중단'));
+check('v2-8 소리 재생 스트레스 중단 문구', appJs.includes('스트레스 신호이니 재생을 중단'));
 check('v2-9 평소와 달라짐 기록+영상 팁', appJs.includes('평소와 달라짐 기록') && appJs.includes('짧은 영상') && appJs.includes('체크보다 병원이 먼저'));
 
 check('v2-10 카밍 시그널 오해 카드', body.items.some(b => b.id === 'calming-myth'));
@@ -158,7 +158,7 @@ check('v2-16 중독 방금 먹음 → 지금 응급', h.grade === '지금 응급
 check('v2-16b 중독 기록 4가지·안심 문구 없음', flow('poisoning').notes.join(' ').includes('종류') && !allText.includes('대부분 생존'));
 
 check('v2 금지 항목 없음', !allText.includes('항문낭을 짜') && !allText.includes('굶기') && !allText.includes('이온음료'));
-check('헤더·SW 버전은 v9로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v9') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v9'"));
+check('헤더·SW 버전은 v13로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v13') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v13'"));
 
 const toxic = JSON.parse(fs.readFileSync(path.join(root, 'data/toxic-foods.json'), 'utf8'));
 check('v2-16c 금지 음식 목록 16종 존재', toxic.items.length === 16 && ['chocolate', 'xylitol', 'grapes', 'allium', 'macadamia', 'alcohol', 'caffeine', 'cooked-bones', 'corn-cob', 'yeast-dough', 'moldy-food', 'salt', 'nutmeg', 'fruit-pits', 'raw-salmon', 'avocado'].every(id => toxic.items.some(f => f.id === id)));
@@ -172,7 +172,7 @@ check('v2-16h 중독 반복 구토·설사 → 오늘 병원', h.grade === '오�
 const toxicText = JSON.stringify(toxic) + JSON.stringify(flow('poisoning'));
 check('v2-16i 안전량 판정 문구 없음', !/괜찮은 양|이 정도면 괜찮|조금이면 괜찮|먹어도 괜찮/.test(toxicText) && toxicText.includes('안전한 양을 이 앱에서 판정하지'));
 check('v2-16j 구토 유도 금지·증상 전 전화 안내', toxicText.includes('구토 유도는 수의사 지시 없이') && toxicText.includes('증상이 아직 없어도 기다리지 말고 바로 전화'));
-check('v2-16k 건강 탭 금지 음식 섹션', appJs.includes('절대 먹으면 안 되는 음식') && appJs.includes('먹고 나서 병원에 가야 하는 증상'));
+check('v2-16k 금지 음식·병원 증상 문구 존재', appJs.includes('절대 먹으면 안 되는 음식') && appJs.includes('먹고 나서 병원에 가야 하는 증상'));
 
 
 /* v3: 음원 13종 + 접힘 출처 + 종합 해석 확장 + 이름/아이콘 + History */
@@ -188,12 +188,12 @@ check('v3 음원 없는 카드 7종도 도식 유지', sounds.filter(s => !s.aud
 const swJs = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 check('v3 SW 오프라인 캐시에 음원 전수 포함', audioSounds.every(s => swJs.includes("'" + s.audio.src + "'")));
 check('v3 재생/정지·다른 카드 정지·재생 중 표시 코드', appJs.includes('function toggleAudio') && appJs.includes('stopAudio();') && appJs.includes('■ 정지') && appJs.includes('aria-pressed'));
-check('v3 작은 볼륨·스트레스 중단·iOS 무음 안내 유지', appJs.includes('작은 볼륨') && appJs.includes('재생을 중단') && appJs.includes('무음 모드'));
+check('v3 작은 볼륨·스트레스 중단 안내 유지', appJs.includes('작은 볼륨') && appJs.includes('재생을 중단'));
 
-check('v3 동작 카드 28종+예외 4종 출처 데이터 전수', body.items.length === 28 && body.exceptions.length === 4 &&
+check('v3 동작 카드 33종+예외 4종 출처 데이터 전수', body.items.length === 33 && body.exceptions.length === 4 &&
   body.items.concat(body.exceptions).every(b => b.source && b.reviewedAt && ('sourceUrl' in b)));
-check('v3 동작 출처 링크 31종+미확인 1종 명시', body.items.concat(body.exceptions).filter(b => b.sourceUrl).length === 31 &&
-  body.items.some(b => b.id === 'sleep-superman' && b.source === '출처 미확인'));
+check('v3 동작 출처 링크 34종+미확인 3종 명시', body.items.concat(body.exceptions).filter(b => b.sourceUrl).length === 34 &&
+  ['sleep-superman','sleep-wall','sleep-face-paw'].every(id => body.items.some(b => b.id === id && b.source === '출처 미확인' && !b.sourceUrl)));
 check('v3 소리·건강 출처 데이터 전수', sounds.every(s => s.source && s.sourceUrl && s.reviewedAt) && health.every(f => f.source && f.reviewedAt && ('sourceUrl' in f)));
 check('v3 접힘 출처 UI 전 화면 적용', appJs.includes('details class="source-fold"') && appJs.includes('<summary>출처</summary>') &&
   (appJs.match(/sourceFold\(/g) || []).length >= 8);
@@ -234,7 +234,7 @@ check('v3 종합 해석 그룹핑·첫 화면 2입력 유지', appJs.includes('W
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 check('v3 메뉴명 종합 해석·옛 이름 없음', indexHtml.includes('aria-label="종합 해석"') && indexHtml.includes('<span>종합 해석</span>') &&
   !indexHtml.includes('왜 이래') && !appJs.includes('왜 이래'));
-check('v3 하단 B안 SVG 아이콘·문자 기호 제거', (indexHtml.match(/<svg viewBox="0 0 24 24"/g) || []).length === 4 &&
+check('v3 하단 B안 SVG 아이콘·문자 기호 제거', (indexHtml.match(/<svg viewBox="0 0 24 24"/g) || []).length === 5 &&
   indexHtml.includes('ellipse cx="5.2"') && indexHtml.includes('m12 3 9 4.5') && indexHtml.includes('M12 3 5 5.5') &&
   !indexHtml.includes('<b>◐</b>') && !indexHtml.includes('<b>?</b>') && !indexHtml.includes('<b>＋</b>'));
 check('v3 하단 선택 캐러멜·라벨 줄바꿈 방지', indexHtml.includes('nav button.on svg{color:#B96F24}') && indexHtml.includes('white-space:nowrap'));
@@ -256,8 +256,8 @@ check('v3 iOS 스와이프 차단 코드 없음', !appJs.includes('preventDefaul
 check('v4 검색창·검색 상태·필터 제거', !appJs.includes('soundSearch') && !appJs.includes('bodySearch') &&
   !appJs.includes('healthSearch') && !appJs.includes('soundQuery') && !appJs.includes('bodyQuery') &&
   !appJs.includes('healthQuery') && !indexHtml.includes('class="search"') && !indexHtml.includes('.search{'));
-check('v9 버전 표시·캐시', indexHtml.includes('<div class="ver">v9</div>') &&
-  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v9';"));
+check('v13 버전 표시·캐시', indexHtml.includes('<div class="ver">v13</div>') &&
+  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v13';"));
 check('v4 기록 저장 기능 유지', appJs.includes('loadRecords') && appJs.includes('saveRecords') &&
   appJs.includes('REC_KEY') && appJs.includes('saveRecord') && appJs.includes('saveWhyRecord') &&
   appJs.includes('saveChange') && appJs.includes('changeMarks') && appJs.includes('내 기록') &&
@@ -279,10 +279,10 @@ check('v4 병원용 요약 기록 시간 표기·복사 유지', vetSummary.incl
 /* v5 동작 카테고리 칩 */
 const bodyCounts = {};
 body.items.forEach(b => { bodyCounts[b.part] = (bodyCounts[b.part] || 0) + 1; });
-check('v5 동작 카테고리별 개수 전체28 귀4 꼬리4 눈·입5 자세3 대표조합9 수면3',
-  body.items.length === 28 && bodyCounts['귀'] === 4 && bodyCounts['꼬리'] === 4 &&
+check('v5 동작 카테고리별 개수 전체33 귀4 꼬리4 눈·입5 자세3 대표조합9 수면8',
+  body.items.length === 33 && bodyCounts['귀'] === 4 && bodyCounts['꼬리'] === 4 &&
   bodyCounts['눈·입'] === 5 && bodyCounts['자세'] === 3 && bodyCounts['대표 조합'] === 9 &&
-  bodyCounts['수면 자세'] === 3 && Object.keys(bodyCounts).length === 6);
+  bodyCounts['수면 자세'] === 8 && Object.keys(bodyCounts).length === 6);
 check('v5 동작 칩 순서·필터·예외 전체에서만 표시',
   appJs.includes("['전체', '귀', '꼬리', '눈·입', '자세', '대표 조합', '수면 자세']") &&
   appJs.includes('data-body-cat') &&
@@ -345,13 +345,77 @@ check('v9 신호·몸 긴장도·상황 재클릭 취소', appJs.includes('w.sig
   appJs.includes('w.context = w.context === b.dataset.context ? null : b.dataset.context'));
 check('v9 추가 단서·피할 수 있는지 재클릭 취소 유지', appJs.includes('w[k] = !w[k]') &&
   appJs.includes('w.avoidance = w.avoidance === b.dataset.avoidance ? null : b.dataset.avoidance'));
-check('v9 신호·몸 긴장도 미선택 시 결과 대신 안내', appJs.includes('if (!w.signal || !w.tension)') &&
-  appJs.includes('신호와 몸 긴장도를 고르면 해석을 보여줘요.') &&
-  appJs.includes('신호를 고르면 해석을 보여줘요.') &&
-  appJs.includes('몸 긴장도를 고르면 해석을 보여줘요.') &&
-  appJs.includes('선택한 칩을 다시 누르면 선택이 취소돼요.'));
+check('v13 종합 해석 맨 하단 안내 제거, 제목 아래 설명 유지', !appJs.includes('신호와 몸 긴장도를 고르면 해석을 보여줘요.') &&
+  !appJs.includes('선택한 칩을 다시 누르면 선택이 취소돼요.') &&
+  appJs.includes('신호와 몸 긴장도 두 가지만 고르면 먼저 1차 해석을 보여줘요.'));
 check('v9 상황 취소 시 추가 단서 펼침 판정·기록 저장 유지', appJs.includes("(!!w.context && w.context !== 'none')") &&
   appJs.includes('saveWhyRecord') && appJs.includes('Core.buildWhySummary'));
+
+/* v10 소리 사전 안내 문구 정리 */
+check('v10 무음 모드·동정심 문장 제거, 나머지 안내·설명 유지',
+  !appJs.includes('소리가 나지 않으면 iPhone 무음 모드') &&
+  !appJs.includes('동정심이라고 단정하지 마세요') &&
+  appJs.includes('예시 소리는 <b>작은 볼륨으로, 강아지와 떨어져서</b> 들어주세요. 크게 재생하면 강아지가 흥분할 수 있어요. 입술 핥기, 하품, 몸 낮추기, 떨림이 보이면 스트레스 신호이니 재생을 중단하세요.') &&
+  appJs.includes('예시 소리와 비교해 비슷한 카드를 찾아보세요. 소리만으로 단정하지 말고 몸짓과 상황을 함께 보세요.'));
+
+/* v11 간식 탭 */
+const snacks = JSON.parse(fs.readFileSync(path.join(root, 'data/snacks.json'), 'utf8'));
+check('v11 좋은 간식 8종·주는 방법·주의점·출처', snacks.items.length === 8 &&
+  ['carrot','cucumber','apple','blueberry','sweet-potato','pumpkin','green-beans','watermelon'].every(id => snacks.items.some(f => f.id === id)) &&
+  snacks.items.every(f => f.how && f.caution && f.source && f.reviewedAt));
+check('v11 사과 씨·심, 수박 씨·껍질, 고구마 생것 금지 안내',
+  snacks.items.find(f => f.id === 'apple').how.includes('씨와 심') &&
+  snacks.items.find(f => f.id === 'watermelon').how.includes('씨와 껍질') &&
+  snacks.items.find(f => f.id === 'sweet-potato').caution.includes('생고구마'));
+check('v11 급여량 단정 없음·일반 안내', !/\d+\s*(g|그램|개|조각)/.test(JSON.stringify(snacks)) &&
+  appJs.includes('하루 칼로리의 일부') && appJs.includes('처음 주는 음식은 조금만') &&
+  appJs.includes('알레르기 반응과 변 변화'));
+check('v11 하단 5메뉴·간식 뼈다귀 SVG·선택 캐러멜', indexHtml.includes('data-tab="snack"') &&
+  indexHtml.includes('aria-label="간식"') && indexHtml.includes('<span>간식</span>') &&
+  indexHtml.includes('grid-template-columns:repeat(5,1fr)') &&
+  indexHtml.indexOf('data-tab="health"') < indexHtml.indexOf('data-tab="snack"') &&
+  !indexHtml.includes('🦴'));
+check('v11 간식 칩 4종·섹션 분리·절대 금지 맨 아래', (() => {
+  const seg = appJs.slice(appJs.indexOf('function renderSnack'), appJs.indexOf('/* ---------- 탭'));
+  const good = seg.indexOf("group-title\">좋은 간식");
+  const caution = seg.indexOf("group-title\">주의");
+  const ban = seg.indexOf("group-title\">절대 금지");
+  const hospital = seg.indexOf('먹고 나서 병원에 가야 하는 증상');
+  return seg.includes("['전체', '좋은 간식', '주의', '절대 금지']") &&
+    good > -1 && caution > good && ban > caution && hospital > ban &&
+    seg.includes("f.level === '주의'") && seg.includes("f.level === '절대 금지'") &&
+    seg.includes("show('절대 금지')");
+})());
+check('v11 건강 탭 금지 목록 제거·중독 체크 유지·간식 연결', (() => {
+  const seg = appJs.slice(appJs.indexOf('function renderHealth'), appJs.indexOf('function openFlow'));
+  return !seg.includes('DATA.toxicFoods') && seg.includes('간식 탭에서 금지 음식 보기') &&
+    seg.includes("switchTab('snack')");
+})() && !!flow('poisoning'));
+check('v11 간식 탭 히스토리 스냅샷·렌더 등록·오프라인 캐시',
+  appJs.includes('snackCat: state.snackCat') && appJs.includes('state.snackCat = target.snackCat') &&
+  appJs.includes('snack: renderSnack') && appJs.includes("fetch('data/snacks.json')") &&
+  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("'data/snacks.json'"));
+check('v11 간식 출처 제일 하단', appJs.includes("sourceFold(f.source, f.reviewedAt, f.sourceUrl) + '</div>'") &&
+  appJs.includes("sourceFold(f.source, f.reviewedAt, f.sourceUrl) + '</details>'"));
+
+
+/* v12 수면 자세 5종 추가 */
+check('v12 수면 자세 8종·신규 5종·단정 없음', body.items.filter(b => b.part === '수면 자세').length === 8 &&
+  ['sleep-side','sleep-lion','sleep-wall','sleep-face-paw','sleep-nose-tail'].every(id =>
+    body.items.some(b => b.id === id && b.part === '수면 자세' && b.meaning.includes('단정하지') && b.source && b.reviewedAt && ('sourceUrl' in b))));
+check('v12 수면 자세 출처 확인 3종 PetMD·미확인 2종 명시',
+  ['sleep-side','sleep-lion','sleep-nose-tail'].every(id => {
+    const b = body.items.find(x => x.id === id);
+    return b.source.startsWith('PetMD') && b.sourceUrl === 'https://www.petmd.com/dog/general-health/dog-sleeping-positions-and-what-they-mean';
+  }) &&
+  ['sleep-wall','sleep-face-paw'].every(id => {
+    const b = body.items.find(x => x.id === id);
+    return b.source === '출처 미확인' && b.sourceUrl === null && b.meaning.includes('근거 자료를 확인하지 못해');
+  }));
+check('v12 수면 자세 건강 체크 연결 문구',
+  body.items.find(b => b.id === 'sleep-face-paw').counter.includes('눈 건강 체크') &&
+  body.items.find(b => b.id === 'sleep-nose-tail').counter.includes('건강 체크') &&
+  body.items.find(b => b.id === 'sleep-wall').counter.includes('건강 체크'));
 
 console.log(`\n${pass}/${pass + fail} 통과` + (fail ? `, ${fail} 실패` : ''));
 process.exit(fail ? 1 : 0);
