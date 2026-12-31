@@ -1,5 +1,5 @@
 'use strict';
-/* 멍포네 코어 로직 테스트. 실행: node tests/core.test.js */
+/* 멍게 코어 로직 테스트. 실행: node tests/core.test.js */
 const fs = require('fs');
 const path = require('path');
 const Core = require('../js/core.js');
@@ -158,7 +158,7 @@ check('v2-16 중독 방금 먹음 → 지금 응급', h.grade === '지금 응급
 check('v2-16b 중독 기록 4가지·안심 문구 없음', flow('poisoning').notes.join(' ').includes('종류') && !allText.includes('대부분 생존'));
 
 check('v2 금지 항목 없음', !allText.includes('항문낭을 짜') && !allText.includes('굶기') && !allText.includes('이온음료'));
-check('헤더·SW 버전은 v19로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v19') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v19'"));
+check('헤더·SW 버전은 v23으로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v23') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v23'"));
 
 const toxic = JSON.parse(fs.readFileSync(path.join(root, 'data/toxic-foods.json'), 'utf8'));
 check('v2-16c 금지 음식 목록 16종 존재', toxic.items.length === 16 && ['chocolate', 'xylitol', 'grapes', 'allium', 'macadamia', 'alcohol', 'caffeine', 'cooked-bones', 'corn-cob', 'yeast-dough', 'moldy-food', 'salt', 'nutmeg', 'fruit-pits', 'raw-salmon', 'avocado'].every(id => toxic.items.some(f => f.id === id)));
@@ -257,11 +257,20 @@ check('v3 iOS 스와이프 차단 코드 없음', !appJs.includes('preventDefaul
 check('v4 검색창·검색 상태·필터 제거', !appJs.includes('soundSearch') && !appJs.includes('bodySearch') &&
   !appJs.includes('healthSearch') && !appJs.includes('soundQuery') && !appJs.includes('bodyQuery') &&
   !appJs.includes('healthQuery') && !indexHtml.includes('class="search"') && !indexHtml.includes('.search{'));
-check('v19 버전 표시·캐시·헤더 로고 확대·배지 잘림 방지', indexHtml.includes('<div class="ver">v19</div>') &&
-  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v19';") &&
-  indexHtml.includes('<img class="mark" src="icon-512.png" alt="멍포네 로고" width="68" height="68">') &&
-  indexHtml.includes('.mark{width:68px;height:68px;padding:5px;border-radius:16px;object-fit:contain;overflow:visible;') &&
-  !indexHtml.includes('.mark{width:52px') && !indexHtml.includes('object-fit:cover;display:block;flex:0 0 auto}\n.brand') &&
+check('v23 버전 표시·캐시·멍게 이름·십자 제거 로고 가득 채움', indexHtml.includes('<div class="ver">v23</div>') &&
+  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v23';") &&
+  indexHtml.includes('<title>멍게. 강아지 소리·동작·건강 신호 사전</title>') &&
+  indexHtml.includes('<div class="word">멍게<span>.</span></div>') &&
+  fs.readFileSync(path.join(root, 'manifest-meongge.webmanifest'), 'utf8').includes('"name":"멍게"') &&
+  fs.readFileSync(path.join(root, 'manifest-meongge.webmanifest'), 'utf8').includes('"short_name":"멍게"') &&
+  indexHtml.includes('<link rel="manifest" href="manifest-meongge.webmanifest">') &&
+  !indexHtml.includes('href="manifest.webmanifest"') &&
+  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("'manifest-meongge.webmanifest'") &&
+  !fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("'manifest.webmanifest'") &&
+  !indexHtml.includes('멍포네') && !appJs.includes('멍포네') &&
+  appJs.includes("const REC_KEY = 'meongpone.records.v1';") &&
+  indexHtml.includes('<img class="mark" src="icon-512-v22.png" alt="멍게 로고" width="68" height="68">') &&
+  indexHtml.includes('.mark{width:68px;height:68px;padding:0;border-radius:16px;object-fit:cover;overflow:hidden;') &&
   indexHtml.includes('@media(max-width:380px)') && indexHtml.includes('.mark{width:62px;height:62px}'));
 check('v4 기록 저장 기능 유지', appJs.includes('loadRecords') && appJs.includes('saveRecords') &&
   appJs.includes('REC_KEY') && appJs.includes('saveRecord') && appJs.includes('saveWhyRecord') &&
@@ -272,7 +281,7 @@ check('v4 기록 저장 기능 유지', appJs.includes('loadRecords') && appJs.i
 const whySummary = Core.buildWhySummary(
   { signalLabel: '낑낑거림', tensionLabel: '웅크렸어요', contextLabel: '혼자 있을 때', clues: ['갑자기 시작됐어요'] },
   Core.interpretWhy('whine', 'crouched', { context: 'alone', sudden: true }), new Date(2026, 11, 31, 17, 56));
-check('v4 종합 해석 기록 요약 생성', whySummary.includes('[멍포네 종합 해석 기록]') &&
+check('v4 종합 해석 기록 요약 생성', whySummary.includes('[멍게 종합 해석 기록]') &&
   whySummary.includes('기록 시간: 2026-12-31 17:56') && whySummary.includes('신호: 낑낑거림') &&
   whySummary.includes('가능한 해석:'));
 const vetSummary = Core.buildVetSummary(flow('cough'),
@@ -315,17 +324,17 @@ check('v18 견종별 특성 칩 하나만 표시·저장/점수 연결 없음',
   !appJs.includes('meongpone.breedTrait'));
 
 /* v6 앱 아이콘 */
-const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest-meongge.webmanifest'), 'utf8'));
 check('v6 manifest 아이콘 192/512 any + 512 maskable PNG',
   manifest.icons.length === 3 &&
-  manifest.icons.some(i => i.src === 'icon-192.png' && i.sizes === '192x192' && i.purpose === 'any') &&
-  manifest.icons.some(i => i.src === 'icon-512.png' && i.sizes === '512x512' && i.purpose === 'any') &&
-  manifest.icons.some(i => i.src === 'icon-maskable-512.png' && i.sizes === '512x512' && i.purpose === 'maskable') &&
+  manifest.icons.some(i => i.src === 'icon-192-v22.png' && i.sizes === '192x192' && i.purpose === 'any') &&
+  manifest.icons.some(i => i.src === 'icon-512-v22.png' && i.sizes === '512x512' && i.purpose === 'any') &&
+  manifest.icons.some(i => i.src === 'icon-maskable-512-v22.png' && i.sizes === '512x512' && i.purpose === 'maskable') &&
   manifest.icons.every(i => fs.existsSync(path.join(root, i.src))));
 check('v6 favicon·apple-touch-icon 새 아이콘, SW 캐시 포함',
-  indexHtml.includes('<link rel="icon" href="icon-192.png" type="image/png">') &&
-  indexHtml.includes('<link rel="apple-touch-icon" href="icon-192.png">') &&
-  ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].every(f =>
+  indexHtml.includes('<link rel="icon" href="icon-192-v22.png" type="image/png">') &&
+  indexHtml.includes('<link rel="apple-touch-icon" href="icon-192-v22.png">') &&
+  ['icon-192-v22.png', 'icon-512-v22.png', 'icon-maskable-512-v22.png'].every(f =>
     fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("'" + f + "'")));
 
 /* v7 예시 듣기 버튼 오른쪽 상단 */
