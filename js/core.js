@@ -278,7 +278,7 @@
     ['alone','혼자 있을 때'],['night','밤'],['stranger','낯선 사람·개'],['thunder','천둥·큰 소음'],['animal','다른 동물'],
     ['walkPrep','산책 준비'],['homecoming','보호자 귀가'],['leavingPrep','외출 준비'],['meal','식사 전후'],
     ['bedtime','잠자리·밤중'],['guest','손님 방문'],['child','어린이와 함께'],['vetGroom','병원·미용'],
-    ['car','차 안'],['care','목욕·발톱·귀 청소'],['newHome','새 물건·이사'],['catBird','고양이·새를 봄'],
+    ['car','차 안'],['care','목욕·발톱·귀 청소'],['newHome','새 물건·이사'],
   ];
   const WHY_CLUES = [
     ['sudden','갑자기 시작됐어요'],['painTouch','만지거나 움직일 때 아파해요'],['appetiteChange','식욕·활동이 변했어요'],
@@ -313,7 +313,7 @@
     bedtime:{relax:2,anxiety:2,medical:2,cognitive:2}, guest:{alert:3,fear:3,anxiety:2,social:1},
     child:{fear:3,anxiety:3,stress:2,alert:1}, vetGroom:{fear:4,anxiety:3,stress:3,pain:1},
     car:{anxiety:3,stress:2,medical:2,play:1}, care:{fear:3,stress:3,pain:2,medical:1},
-    newHome:{anxiety:4,stress:3,fear:2}, catBird:{alert:4,play:2,fear:1},
+    newHome:{anxiety:4,stress:3,fear:2},
     door:{alert:2,need:1}, food:{resource:2,need:2}, play:{play:2,social:1}, alone:{anxiety:3,stress:2},
     night:{anxiety:2,medical:2,cognitive:2}, stranger:{alert:2,fear:2,anxiety:1},
     thunder:{fear:4,anxiety:3,stress:2}, animal:{alert:3,play:2},
@@ -369,7 +369,7 @@
     const healthWarning = signal === 'whine'
       ? '낑낑거림이 갑자기 시작됐거나 만지거나 움직일 때 아파하면, 해석보다 건강 체크가 먼저예요.'
       : signal === 'licking'
-        ? '핥기는 불안으로 단정하지 마세요. 반복되면 피부·발·소화기 등 의료 원인을 먼저 확인하세요.'
+        ? '반복 핥기는 건강 체크에서 원인 순서를 먼저 확인하세요.'
         : signal === 'headTilt'
           ? '고개가 한쪽으로 계속 기울거나 비틀거리면 귀·전정 문제 확인이 먼저예요.'
           : (signal === 'hide' || signal === 'pace')

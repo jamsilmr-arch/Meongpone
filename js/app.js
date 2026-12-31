@@ -237,12 +237,13 @@
       const list = DATA.body.filter(b => b.part === part);
       if (!list.length) return;
       if (state.bodyCat === '전체') html += '<div class="group-title">' + esc(part) + '</div>';
+      if (part === '수면 자세') html += '<div class="notice">수면 자세만으로 심리 상태를 단정하지 마세요. 평소와 달라졌는지, 호흡과 몸의 느슨함을 함께 관찰하세요.</div>';
       list.forEach(b => {
         html += '<div class="card"><h3>' + esc(b.name) + '</h3><p>' + esc(b.desc) + '</p>' +
           '<div class="detail"><div><b>흔한 의미</b> · ' + esc(b.meaning) + '</div>' +
           (b.together ? '<div><b>함께 볼 신호</b> · ' + esc(b.together) + '</div>' : '') +
           (b.counter ? '<div><b>반대 단서</b> · ' + esc(b.counter) + '</div>' : '') +
-          '</div>' + sourceFold(b.source, b.reviewedAt, b.sourceUrl) + '</div>';
+          '</div>' + sourceFold(b.source, b.reviewedAt, b.sourceUrl, (b.sourceLinks || []).map(l => '<br><a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>').join('')) + '</div>';
       });
     });
     if (state.bodyCat === '전체') {
@@ -478,7 +479,7 @@
     if (!cats.includes(state.snackCat)) state.snackCat = '전체';
     const show = c => state.snackCat === '전체' || state.snackCat === c;
     let html = '<h1>간식</h1><div class="desc">줘도 되는 간식과 절대 먹이면 안 되는 음식을 나눠서 확인하세요.</div>' +
-      '<div class="notice">간식은 하루 칼로리의 일부로만 주세요. 처음 주는 음식은 조금만 주고 알레르기 반응과 변 변화를 확인하세요. 양은 강아지 크기와 건강 상태에 따라 달라 이 앱에서 정확한 급여량을 정하지 않아요.</div>' +
+      '<div class="notice">간식은 하루 칼로리의 일부로만, 깨끗이 씻어 소량만 주세요. 처음 주는 음식은 조금만 주고 알레르기 반응과 변 변화를 확인하세요. 양은 강아지 크기와 건강 상태에 따라 달라 이 앱에서 정확한 급여량을 정하지 않아요.</div>' +
       '<div class="chips">' + cats.map(c => '<button class="chip' + (c === state.snackCat ? ' on' : '') + '" data-snack-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>';
     if (show('좋은 간식')) {
       html += '<div class="group-title">좋은 간식</div>' + DATA.snacks.map(f =>
