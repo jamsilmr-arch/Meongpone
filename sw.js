@@ -1,0 +1,47 @@
+'use strict';
+/* 멍포네 서비스 워커: 오프라인 캐시 + 강제 자동 업데이트.
+   새 버전을 배포할 때 VERSION을 올리면 캐시가 교체되고 앱이 자동 새로고침된다. */
+const VERSION = 'v1';
+const CACHE = 'meongpone-' + VERSION;
+const ASSETS = [
+  './',
+  'index.html',
+  'js/core.js',
+  'js/app.js',
+  'data/sounds.json',
+  'data/body-signals.json',
+  'data/health-flows.json',
+  'manifest.webmanifest',
+  'icon.svg',
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request, { ignoreSearch: true }).then(cached => {
+      const network = fetch(event.request).then(res => {
+        if (res && res.status === 200 && new URL(event.request.url).origin === self.location.origin) {
+          const copy = res.clone();
+          caches.open(CACHE).then(cache => cache.put(event.request, copy));
+        }
+        return res;
+      }).catch(() => cached);
+      // 캐시가 있으면 먼저 보여주고, 뒤에서 갱신한다. 새 SW가 활성화되면 앱이 자동 새로고침된다.
+      return cached || network;
+    })
+  );
+});

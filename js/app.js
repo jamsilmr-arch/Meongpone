@@ -1,0 +1,316 @@
+'use strict';
+(function () {
+  const Core = window.MeongponeCore;
+  const main = document.getElementById('main');
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+  }
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  let DATA = { sounds: [], body: [], exceptions: [], health: [] };
+  const state = {
+    tab: 'sound',
+    soundQuery: '', soundCat: '전체', openSound: null,
+    bodyQuery: '',
+    why: { signal: null, tension: null, context: 'none', sudden: false, painTouch: false, appetiteChange: false },
+    healthQuery: '', flowId: null, answers: {}, result: null,
+  };
+
+  /* ---------- 기록 (기기 내 localStorage) ---------- */
+  const REC_KEY = 'meongpone.records.v1';
+  function loadRecords() {
+    try { return JSON.parse(localStorage.getItem(REC_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function saveRecords(list) { localStorage.setItem(REC_KEY, JSON.stringify(list)); }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); toast('병원용 요약을 복사했어요'); }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('병원용 요약을 복사했어요'); }
+      catch (e2) { toast('복사에 실패했어요. 요약을 길게 눌러 복사해주세요'); }
+      ta.remove();
+    }
+  }
+
+  /* ---------- 소리 ---------- */
+  function renderSound() {
+    const cats = ['전체'].concat([...new Set(DATA.sounds.map(s => s.category))]);
+    const q = state.soundQuery.trim();
+    const list = DATA.sounds.filter(s =>
+      (state.soundCat === '전체' || s.category === state.soundCat) &&
+      (!q || (s.name + s.onomatopoeia + s.meaning + s.category).includes(q)));
+    let html = '<h1>소리 사전</h1><div class="desc">예시 소리와 비교해 비슷한 카드를 찾아보세요. 소리만으로 단정하지 말고 몸짓과 상황을 함께 보세요.</div>' +
+      '<div class="notice">예시 소리는 <b>작은 볼륨으로, 강아지와 떨어져서</b> 들어주세요. 크게 재생하면 강아지가 흥분할 수 있어요. 소리가 나지 않으면 iPhone 무음 모드(측면 스위치)를 확인해주세요.</div>' +
+      '<input class="search" id="soundSearch" placeholder="낑낑, 으르렁, 하울링 검색" value="' + esc(state.soundQuery) + '">' +
+      '<div class="chips">' + cats.map(c => '<button class="chip' + (c === state.soundCat ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>';
+    if (!list.length) html += '<div class="empty">찾는 소리가 없어요. 다른 단어로 검색해보세요.</div>';
+    list.forEach(s => {
+      const open = state.openSound === s.id;
+      html += '<div class="card"><span class="tag">' + esc(s.category) + '</span><h3>' + esc(s.name) + '</h3>' +
+        '<div class="onomatopoeia">“' + esc(s.onomatopoeia) + '”</div><div class="features">' + esc(s.features) + '</div>' +
+        '<div class="rhythm">' + s.rhythm.map(h => '<i style="height:' + (h * 10) + 'px"></i>').join('') + '</div>' +
+        '<div class="rhythm-note">리듬 도식입니다. 실제 녹음 파형이 아니에요.</div>';
+      if (s.audio) {
+        html += '<div class="audio-row"><button class="play" data-play="' + esc(s.id) + '">▶ 예시 듣기</button><span class="audio-note">' + esc(s.audio.credit || '') + '</span></div>';
+      } else {
+        html += '<div class="audio-row"><span class="audio-note">음원 준비 중 · 의성어와 리듬 도식으로 비교해주세요</span></div>';
+      }
+      html += '<p>' + esc(s.meaning) + '</p>';
+      if (open) {
+        html += '<div class="detail">' +
+          '<div><b>함께 볼 몸짓</b> · ' + esc(s.bodySigns) + '</div>' +
+          (s.counterSigns ? '<div><b>반대 단서</b> · ' + esc(s.counterSigns) + '</div>' : '') +
+          '<div><b>지금 할 행동</b> · ' + esc(s.do) + '</div>' +
+          '<div><b>하지 말 행동</b> · ' + esc(s.dont) + '</div>' +
+          (s.healthLink ? '<div><b>건강 체크</b> · ' + esc(s.healthLink) + '</div>' : '') +
+          '<div class="source-note">출처: ' + esc(s.source) + ' · 검토일 ' + esc(s.reviewedAt) + '</div></div>';
+      }
+      html += '<button class="toggle" data-open="' + esc(s.id) + '">' + (open ? '접기' : '몸짓·행동 보기') + '</button></div>';
+    });
+    main.innerHTML = html;
+    const search = document.getElementById('soundSearch');
+    search.addEventListener('input', () => { state.soundQuery = search.value; renderSound(); const el = document.getElementById('soundSearch'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
+    main.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { state.soundCat = b.dataset.cat; renderSound(); });
+    main.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { state.openSound = state.openSound === b.dataset.open ? null : b.dataset.open; renderSound(); });
+    main.querySelectorAll('[data-play]').forEach(b => b.onclick = () => {
+      const s = DATA.sounds.find(x => x.id === b.dataset.play);
+      if (!s || !s.audio) return;
+      const audio = new Audio(s.audio.src);
+      audio.play().catch(() => toast('재생에 실패했어요. 무음 모드를 확인해주세요'));
+    });
+  }
+
+  /* ---------- 동작 ---------- */
+  function renderBody() {
+    const q = state.bodyQuery.trim();
+    const parts = [...new Set(DATA.body.map(b => b.part))];
+    let html = '<h1>동작 사전</h1><div class="desc">한 가지 동작만으로 단정하지 말고, 신호 조합으로 읽어보세요.</div>' +
+      '<input class="search" id="bodySearch" placeholder="꼬리, 귀, 입술 핥기 검색" value="' + esc(state.bodyQuery) + '">';
+    parts.forEach(part => {
+      const list = DATA.body.filter(b => b.part === part && (!q || (b.name + b.desc + b.meaning).includes(q)));
+      if (!list.length) return;
+      html += '<div class="group-title">' + esc(part) + '</div>';
+      list.forEach(b => {
+        html += '<div class="card"><h3>' + esc(b.name) + '</h3><p>' + esc(b.desc) + '</p>' +
+          '<div class="detail"><div><b>흔한 의미</b> · ' + esc(b.meaning) + '</div>' +
+          (b.together ? '<div><b>함께 볼 신호</b> · ' + esc(b.together) + '</div>' : '') +
+          (b.counter ? '<div><b>반대 단서</b> · ' + esc(b.counter) + '</div>' : '') +
+          '<div class="source-note">출처: ' + esc(b.source) + ' · 검토일 ' + esc(b.reviewedAt) + '</div></div></div>';
+      });
+    });
+    html += '<div class="group-title">신체 특성 예외</div>';
+    DATA.exceptions.forEach(e => {
+      html += '<div class="card"><h3>' + esc(e.title) + '</h3><p>' + esc(e.desc) + '</p></div>';
+    });
+    main.innerHTML = html;
+    const search = document.getElementById('bodySearch');
+    search.addEventListener('input', () => { state.bodyQuery = search.value; renderBody(); const el = document.getElementById('bodySearch'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
+  }
+
+  /* ---------- 왜 이래 ---------- */
+  const SIGNALS = [
+    ['bark', '짖음', '반복해서 짖음'], ['whine', '낑낑거림', '높게 울음'],
+    ['growl', '으르렁', '낮게 그르렁거림'], ['howl', '하울링', '길게 울음'],
+    ['tail', '꼬리 흔들기', '소리는 없음'], ['body', '동작만', '자세·표정 변화'],
+  ];
+  const TENSIONS = [
+    ['loose', '느슨해요', '몸이 부드럽게 움직임'], ['stiff', '굳었어요', '멈추고 빤히 봄'],
+    ['crouched', '웅크렸어요', '몸을 낮추고 피함'], ['unknown', '모르겠어요', '판단하기 어려움'],
+  ];
+  const CONTEXTS = [
+    ['none', '해당 없음'], ['door', '현관·낯선 소리'], ['food', '음식·장난감 앞'],
+    ['play', '놀이 중'], ['alone', '혼자 있을 때'], ['night', '밤'], ['stranger', '낯선 사람·개'],
+  ];
+  function renderWhy() {
+    const w = state.why;
+    let html = '<h1>왜 이래?</h1><div class="desc">두 가지만 고르면 먼저 1차 해석을 보여줘요.</div>' +
+      '<div class="q">1. 어떤 신호인가요?</div><div class="opts">' +
+      SIGNALS.map(([id, label, sub]) => '<button class="opt' + (w.signal === id ? ' on' : '') + '" data-signal="' + id + '">' + label + '<small>' + sub + '</small></button>').join('') + '</div>' +
+      '<div class="q">2. 몸은 어떤가요?</div><div class="opts">' +
+      TENSIONS.map(([id, label, sub]) => '<button class="opt' + (w.tension === id ? ' on' : '') + '" data-tension="' + id + '">' + label + '<small>' + sub + '</small></button>').join('') + '</div>';
+    if (w.signal && w.tension) {
+      const r = Core.interpretWhy(w.signal, w.tension, w);
+      html += '<div class="result"><div class="k">1차 결과</div><h3>' + esc(r.ranked[0].title) + '일 수 있어요</h3>' +
+        '<p>가능한 해석을 순서대로 정리했어요. 몸짓과 상황을 함께 확인해주세요.</p><div class="rank">' +
+        r.ranked.map((it, i) => '<div class="rank-item"><span class="strength">' + esc(it.strength) + '</span><b>' + (i + 1) + '. ' + esc(it.title) + '</b><br>맞는 단서 · ' + esc(it.fit) + '<br>맞지 않는 단서 · ' + esc(it.unfit) + '</div>').join('') +
+        '</div><div class="do"><div class="yes"><b>지금 할 행동</b>' + esc(r.do) + '</div><div class="no"><b>하지 말 행동</b>' + esc(r.dont) + '</div></div>';
+      if (r.painWarning) {
+        html += '<div class="pain-warning"><b>먼저 확인하세요.</b> 낑낑거림이 갑자기 시작됐거나 만지거나 움직일 때 아파하면, 해석보다 <b>건강 체크</b>가 먼저예요.</div>';
+      }
+      if (r.healthFirst) {
+        html += '<div class="actions"><button class="primary" id="goHealth">건강 체크 하러 가기</button></div>';
+      }
+      html += '<details class="more"' + (w.context !== 'none' || w.sudden || w.painTouch || w.appetiteChange ? ' open' : '') + '><summary>추가 단서 선택해서 정확도 높이기</summary>' +
+        '<div class="q">상황</div><div class="chips">' +
+        CONTEXTS.map(([id, label]) => '<button class="chip' + (w.context === id ? ' on' : '') + '" data-context="' + id + '">' + label + '</button>').join('') + '</div>' +
+        '<div class="q">변화</div><div class="opts">' +
+        '<button class="opt' + (w.sudden ? ' on' : '') + '" data-toggle="sudden">갑자기 시작됐어요</button>' +
+        '<button class="opt' + (w.painTouch ? ' on' : '') + '" data-toggle="painTouch">만지거나 움직일 때 아파해요</button>' +
+        '<button class="opt' + (w.appetiteChange ? ' on' : '') + '" data-toggle="appetiteChange">식욕·활동이 변했어요</button>' +
+        '</div></details></div>';
+    }
+    main.innerHTML = html;
+    main.querySelectorAll('[data-signal]').forEach(b => b.onclick = () => { w.signal = b.dataset.signal; renderWhy(); });
+    main.querySelectorAll('[data-tension]').forEach(b => b.onclick = () => { w.tension = b.dataset.tension; renderWhy(); });
+    main.querySelectorAll('[data-context]').forEach(b => b.onclick = () => { w.context = b.dataset.context; renderWhy(); });
+    main.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => { const k = b.dataset.toggle; w[k] = !w[k]; renderWhy(); });
+    const go = document.getElementById('goHealth');
+    if (go) go.onclick = () => { switchTab('health'); openFlow('whining'); };
+  }
+
+  /* ---------- 건강 ---------- */
+  function renderHealth() {
+    if (state.flowId) return renderFlow();
+    const q = state.healthQuery.trim();
+    const cats = [...new Set(DATA.health.map(f => f.category))];
+    let html = '<h1>건강 체크</h1><div class="desc">집에서 관찰할 수 있는 신호를 고르면, 병원 방문 시점과 다시 확인할 내용을 안내해요. 병명 진단은 하지 않아요.</div>' +
+      '<div class="emergency-strip"><b>! 먼저 응급 신호 확인</b><p>숨쉬기 힘듦 · 쓰러짐 · 경련 · 배가 부풀고 헛구역질 · 중독 의심 · 피가 멈추지 않음 · 소변이 나오지 않음<br>하나라도 있으면 체크를 멈추고 바로 동물병원에 연락하세요.</p></div>' +
+      '<input class="search" id="healthSearch" placeholder="기침, 켁켁, 구토, 설사, 눈곱 검색" value="' + esc(state.healthQuery) + '" style="margin-top:13px">';
+    cats.forEach(cat => {
+      const list = DATA.health.filter(f => f.category === cat && (!q || (f.title + f.subtitle).includes(q)));
+      if (!list.length) return;
+      html += '<div class="group-title">' + esc(cat) + '</div><div class="grid">' +
+        list.map(f => '<button class="item" data-flow="' + esc(f.id) + '">' + esc(f.title) + '<small>' + esc(f.subtitle) + '</small></button>').join('') + '</div>';
+    });
+    const records = loadRecords();
+    html += '<div class="group-title">내 기록</div>';
+    if (!records.length) {
+      html += '<div class="empty">아직 기록이 없어요. 건강 체크 결과에서 기록을 저장할 수 있어요. 기록은 이 기기에만 저장돼요.</div>';
+    } else {
+      records.forEach((r, i) => {
+        html += '<div class="card record"><div class="grow"><h3>' + esc(r.title) + ' · ' + esc(r.grade) + '</h3><div class="when">' + esc(r.when) + '</div><p>' + esc(r.summary.split('\n').slice(4).join(' / ')) + '</p></div>' +
+          '<button class="del" data-del="' + i + '">삭제</button></div>';
+      });
+      html += '<div class="actions"><button class="secondary" id="delAll">기록 전체 삭제</button></div>';
+    }
+    main.innerHTML = html;
+    const search = document.getElementById('healthSearch');
+    search.addEventListener('input', () => { state.healthQuery = search.value; renderHealth(); const el = document.getElementById('healthSearch'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
+    main.querySelectorAll('[data-flow]').forEach(b => b.onclick = () => openFlow(b.dataset.flow));
+    main.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+      const list = loadRecords(); list.splice(Number(b.dataset.del), 1); saveRecords(list); renderHealth(); toast('기록을 삭제했어요');
+    });
+    const delAll = document.getElementById('delAll');
+    if (delAll) delAll.onclick = () => { saveRecords([]); renderHealth(); toast('기록을 모두 삭제했어요'); };
+  }
+
+  function openFlow(id) {
+    state.flowId = id; state.answers = {}; state.result = null;
+    renderFlow(); window.scrollTo(0, 0);
+  }
+
+  function renderFlow() {
+    const flow = DATA.health.find(f => f.id === state.flowId);
+    if (!flow) { state.flowId = null; return renderHealth(); }
+    if (state.result) return renderResult(flow);
+    let html = '<button class="back" id="backHealth">← 건강 체크 목록</button>' +
+      '<h1>' + esc(flow.title) + '</h1><div class="desc">' + esc(flow.subtitle) + ' · 아는 만큼만 골라도 결과를 볼 수 있어요.</div>';
+    flow.questions.forEach(q => {
+      html += '<div class="q">' + esc(q.label) + '</div><div class="opts">' +
+        q.options.map(o => '<button class="opt' + (state.answers[q.id] === o.id ? ' on' : '') + '" data-q="' + esc(q.id) + '" data-o="' + esc(o.id) + '">' + esc(o.label) + '</button>').join('') + '</div>';
+    });
+    const answered = Object.keys(state.answers).length;
+    html += '<div class="actions"><button class="primary" id="seeResult" ' + (answered ? '' : 'disabled style="opacity:.45"') + '>결과 보기</button>' +
+      '<button class="secondary" id="resetFlow">선택 초기화</button></div>' +
+      '<div class="source-note">출처: ' + esc(flow.source) + ' · 검토일 ' + esc(flow.reviewedAt) + '</div>';
+    main.innerHTML = html;
+    document.getElementById('backHealth').onclick = () => { state.flowId = null; renderHealth(); };
+    main.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { state.answers[b.dataset.q] = b.dataset.o; renderFlow(); });
+    document.getElementById('resetFlow').onclick = () => { state.answers = {}; renderFlow(); };
+    document.getElementById('seeResult').onclick = () => {
+      if (!Object.keys(state.answers).length) return;
+      state.result = Core.evaluateHealth(flow, state.answers);
+      renderResult(flow); window.scrollTo(0, 0);
+    };
+  }
+
+  function renderResult(flow) {
+    const r = state.result;
+    const summary = Core.buildVetSummary(flow, r, new Date());
+    const icons = ['✓', '◷', '!', '!'];
+    let html = '<button class="back" id="backFlow">← 다시 선택하기</button>' +
+      '<h1>건강 결과</h1><div class="desc">' + esc(flow.title) + ' 체크 결과를 기준으로 병원 방문 시점을 안내해요.</div>' +
+      '<div class="summary-chips">' + r.chosen.map(c => '<span>' + esc(c.answer) + '</span>').join('') + '</div>' +
+      '<div class="grade-card lv' + r.level + '"><div class="grade"><span class="icon">' + icons[r.level] + '</span>' + esc(r.grade) + '</div>' +
+      '<div class="headline">' + esc(flow.title) + ' 체크 결과예요.</div><p>' + esc(r.why) + '</p></div>' +
+      '<div class="section"><h3>가능한 원인</h3><div class="causes">' +
+      '<div class="cause"><b>흔한 원인</b><span>' + esc(r.common.join(', ')) + '</span></div>' +
+      '<div class="cause"><b>놓치면 안 되는 원인</b><span>' + esc(r.serious.join(', ')) + '</span></div></div></div>' +
+      '<div class="section"><h3>지금 할 행동</h3><div class="do">' +
+      '<div class="yes"><b>하기</b>' + r.do.map(esc).join('<br>') + '</div>' +
+      '<div class="no"><b>하지 않기</b>' + r.dont.map(esc).join('<br>') + '</div></div></div>' +
+      '<div class="section"><h3>언제 다시 확인할까요?</h3><p>' + esc(r.recheck) + '</p></div>' +
+      '<div class="summary-box"><h3>병원용 요약 미리보기</h3><pre>' + esc(summary) + '</pre></div>' +
+      '<div class="actions"><button class="primary' + (r.level === 3 ? ' lv3btn' : r.level === 2 ? ' lv2btn' : '') + '" id="copySummary">요약 복사</button>' +
+      '<button class="secondary" id="saveRecord">기록 저장</button></div>' +
+      '<div class="actions"><button class="secondary" id="toList">건강 체크 목록으로</button></div>' +
+      '<div class="source-note">이 결과는 병명 진단이 아니라 병원 방문 시점 안내입니다. 출처: ' + esc(r.source) + ' · 검토일 ' + esc(r.reviewedAt) + '</div>';
+    main.innerHTML = html;
+    document.getElementById('backFlow').onclick = () => { state.result = null; renderFlow(); };
+    document.getElementById('toList').onclick = () => { state.flowId = null; state.result = null; renderHealth(); window.scrollTo(0, 0); };
+    document.getElementById('copySummary').onclick = () => copyText(summary);
+    document.getElementById('saveRecord').onclick = () => {
+      const list = loadRecords();
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      list.unshift({
+        title: flow.title, grade: r.grade,
+        when: now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()),
+        summary: summary,
+      });
+      saveRecords(list);
+      toast('기록을 이 기기에 저장했어요');
+    };
+  }
+
+  /* ---------- 탭 ---------- */
+  const RENDER = { sound: renderSound, body: renderBody, why: renderWhy, health: renderHealth };
+  function switchTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    RENDER[tab]();
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('#nav button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+  /* ---------- 데이터 로드 ---------- */
+  async function load() {
+    try {
+      const [sounds, body, health] = await Promise.all([
+        fetch('data/sounds.json').then(r => r.json()),
+        fetch('data/body-signals.json').then(r => r.json()),
+        fetch('data/health-flows.json').then(r => r.json()),
+      ]);
+      DATA = { sounds: sounds.items, body: body.items, exceptions: body.exceptions, health: health.items };
+      RENDER[state.tab]();
+    } catch (e) {
+      main.innerHTML = '<div class="empty">데이터를 불러오지 못했어요. 새로고침해주세요.</div>';
+    }
+  }
+  main.innerHTML = '<div class="empty">불러오는 중…</div>';
+  load();
+
+  /* ---------- 강제 자동 업데이트 ---------- */
+  if ('serviceWorker' in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+    }).catch(() => {});
+  }
+})();
