@@ -74,7 +74,7 @@ check('16b 분류 응급2/6/6/4/6/6', cats['응급'] === 2 && cats['호흡·목�
 check('소리 카드 17종', sounds.length === 17);
 check('소리 분류 6/4/3/2/2', ['짖음', '낑낑·울음', '으르렁', '하울링', '그 밖의 소리'].map(c => sounds.filter(s => s.category === c).length).join('/') === '6/4/3/2/2');
 check('모든 소리 카드 출처·검토일', sounds.every(s => s.source && s.reviewedAt));
-check('동작 사전+신체 특성 예외 4종', body.items.length >= 15 && body.exceptions.length === 4);
+check('동작 사전+견종별 특성 7종', body.items.length >= 15 && body.breedTraits.length === 7);
 check('모든 건강 항목 출처·검토일·원인·행동', health.every(f => f.source && f.reviewedAt && f.common.length && f.serious.length && f.do.length && f.dont.length));
 check('모든 건강 항목 응급 질문 포함', health.every(f => f.questions.some(q => q.id === 'emergency' && q.options.some(o => o.level === 3))));
 check('모든 건강 항목 등급별 설명 4단계', health.every(f => f.why.length === 4 && f.recheck.length === 4));
@@ -158,7 +158,7 @@ check('v2-16 중독 방금 먹음 → 지금 응급', h.grade === '지금 응급
 check('v2-16b 중독 기록 4가지·안심 문구 없음', flow('poisoning').notes.join(' ').includes('종류') && !allText.includes('대부분 생존'));
 
 check('v2 금지 항목 없음', !allText.includes('항문낭을 짜') && !allText.includes('굶기') && !allText.includes('이온음료'));
-check('헤더·SW 버전은 v15로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v15') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v15'"));
+check('헤더·SW 버전은 v18으로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v18') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v18'"));
 
 const toxic = JSON.parse(fs.readFileSync(path.join(root, 'data/toxic-foods.json'), 'utf8'));
 check('v2-16c 금지 음식 목록 16종 존재', toxic.items.length === 16 && ['chocolate', 'xylitol', 'grapes', 'allium', 'macadamia', 'alcohol', 'caffeine', 'cooked-bones', 'corn-cob', 'yeast-dough', 'moldy-food', 'salt', 'nutmeg', 'fruit-pits', 'raw-salmon', 'avocado'].every(id => toxic.items.some(f => f.id === id)));
@@ -190,9 +190,9 @@ check('v3 SW 오프라인 캐시에 음원 전수 포함', audioSounds.every(s =
 check('v3 재생/정지·다른 카드 정지·재생 중 표시 코드', appJs.includes('function toggleAudio') && appJs.includes('stopAudio();') && appJs.includes('■ 정지') && appJs.includes('aria-pressed'));
 check('v3 작은 볼륨·스트레스 중단 안내 유지', appJs.includes('작은 볼륨') && appJs.includes('재생을 중단'));
 
-check('v14 동작 카드 26종+예외 4종 출처 데이터 전수', body.items.length === 26 && body.exceptions.length === 4 &&
-  body.items.concat(body.exceptions).every(b => b.source && b.reviewedAt && ('sourceUrl' in b)));
-check('v14 동작 출처 링크 30종+병합 카드 추가 링크', body.items.concat(body.exceptions).filter(b => b.sourceUrl).length === 30 &&
+check('v18 동작 카드 26종+견종별 특성 7종 출처 데이터 전수', body.items.length === 26 && body.breedTraits.length === 7 &&
+  body.items.concat(body.breedTraits).every(b => b.source && b.reviewedAt && b.sourceUrl));
+check('v18 동작 출처 링크 33종+병합 카드 추가 링크', body.items.concat(body.breedTraits).filter(b => b.sourceUrl).length === 33 &&
   body.items.every(b => b.source !== '출처 미확인') &&
   body.items.find(b => b.id === 'sleep-donut').sourceLinks.some(l => l.url.includes('petmd.com')));
 check('v3 소리·건강 출처 데이터 전수', sounds.every(s => s.source && s.sourceUrl && s.reviewedAt) && health.every(f => f.source && f.reviewedAt && ('sourceUrl' in f)));
@@ -257,8 +257,8 @@ check('v3 iOS 스와이프 차단 코드 없음', !appJs.includes('preventDefaul
 check('v4 검색창·검색 상태·필터 제거', !appJs.includes('soundSearch') && !appJs.includes('bodySearch') &&
   !appJs.includes('healthSearch') && !appJs.includes('soundQuery') && !appJs.includes('bodyQuery') &&
   !appJs.includes('healthQuery') && !indexHtml.includes('class="search"') && !indexHtml.includes('.search{'));
-check('v15 버전 표시·캐시·헤더 로고 앱 아이콘 통일', indexHtml.includes('<div class="ver">v15</div>') &&
-  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v15';") &&
+check('v18 버전 표시·캐시·헤더 로고 앱 아이콘 통일', indexHtml.includes('<div class="ver">v18</div>') &&
+  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v18';") &&
   indexHtml.includes('<img class="mark" src="icon-192.png" alt="멍포네 로고" width="52" height="52">'));
 check('v4 기록 저장 기능 유지', appJs.includes('loadRecords') && appJs.includes('saveRecords') &&
   appJs.includes('REC_KEY') && appJs.includes('saveRecord') && appJs.includes('saveWhyRecord') &&
@@ -285,16 +285,31 @@ check('v14 동작 카테고리별 개수 전체26 귀4 꼬리4 눈·입5 자세3
   body.items.length === 26 && bodyCounts['귀'] === 4 && bodyCounts['꼬리'] === 4 &&
   bodyCounts['눈·입'] === 5 && bodyCounts['자세'] === 3 && bodyCounts['대표 조합'] === 7 &&
   bodyCounts['수면 자세'] === 3 && Object.keys(bodyCounts).length === 6);
-check('v5 동작 칩 순서·필터·예외 전체에서만 표시',
+check('v18 동작 칩 순서·필터·견종별 특성 전체에서만 표시',
   appJs.includes("['전체', '귀', '꼬리', '눈·입', '자세', '대표 조합', '수면 자세']") &&
   appJs.includes('data-body-cat') &&
   appJs.includes("state.bodyCat === '전체' || part === state.bodyCat") &&
-  appJs.includes("if (state.bodyCat === '전체') {\n      html += '<div class=\"group-title\">신체 특성 예외</div>';"));
+  appJs.includes("if (state.bodyCat === '전체' && DATA.breedTraits.length)") &&
+  !appJs.includes('신체 특성 예외') && !appJs.includes('DATA.exceptions'));
 check('v5 동작 칩 히스토리 스냅샷·복원·같은 칩 재선택 비누적',
   appJs.includes('bodyCat: state.bodyCat') &&
   appJs.includes("state.bodyCat = target.bodyCat || '전체';") &&
   appJs.includes('if (state.bodyCat === b.dataset.bodyCat) return;') &&
   appJs.includes('renderBody(); pushHistory();'));
+check('v18 견종별 특성 쉬운 칩·제목 7종·대표 견종·대신 볼 것·출처 하단',
+  ['코가 짧아요','꼬리가 짧아요','귀가 늘어졌어요','소형견','하운드','목양·사냥견','노령견'].every(t => body.breedTraits.some(b => b.title === t && b.chip === t)) &&
+  body.breedTraits[0].examples.includes('단두종') && !body.breedTraits[4].examples.includes('하운드 계열') && !body.breedTraits[5].examples.includes('목양견·사냥견') &&
+  body.breedTraits.every(b => b.chip && b.examples && b.desc && b.watch && b.source && b.sourceUrl && b.reviewedAt) &&
+  body.breedTraits.map(b => b.chip).join('/') === '코가 짧아요/꼬리가 짧아요/귀가 늘어졌어요/소형견/하운드/목양·사냥견/노령견' &&
+  appJs.includes('같은 신호도 견종과 신체 특성에 따라 다르게 읽을 수 있어요') &&
+  appJs.includes('<b>대신 볼 것</b>') &&
+  appJs.indexOf('<b>대신 볼 것</b>') < appJs.indexOf('sourceFold(e.source'));
+check('v18 견종별 특성 칩 하나만 표시·저장/점수 연결 없음',
+  appJs.includes('data-breed-trait') && appJs.includes("DATA.breedTraits.find(x => x.chip === state.breedTraitCat)") &&
+  !appJs.includes('DATA.breedTraits.forEach') &&
+  appJs.includes('breedTraitCat: state.breedTraitCat') &&
+  appJs.includes("state.breedTraitCat = target.breedTraitCat || '코가 짧아요'") &&
+  !appJs.includes('meongpone.breedTrait'));
 
 /* v6 앱 아이콘 */
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
@@ -329,7 +344,7 @@ check('v7 소리 카드 출처가 토글 버튼 아래 마지막 요소', (() =>
     seg.includes("sourceFold(s.source") && seg.trimEnd().includes("'</div>';");
 })());
 check('v7 전 카드 출처 마지막·구분선', appJs.includes("sourceFold(b.source, b.reviewedAt, b.sourceUrl, (b.sourceLinks") &&
-  appJs.includes("sourceFold(e.source, e.reviewedAt, e.sourceUrl) + '</div>'") &&
+  appJs.includes("sourceFold(e.source, e.reviewedAt, e.sourceUrl, (e.sourceLinks") &&
   appJs.includes("sourceFold(f.source, f.reviewedAt, f.sourceUrl) + '</details>'") &&
   appJs.includes("sourceFold(DATA.toxicSource, DATA.toxicReviewedAt, DATA.toxicSourceUrl) + '</div>'") &&
   indexHtml.includes('details.source-fold{margin-top:13px;border-top:1px solid var(--surface);padding-top:10px}'));
