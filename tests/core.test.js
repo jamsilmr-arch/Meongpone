@@ -158,7 +158,7 @@ check('v2-16 중독 방금 먹음 → 지금 응급', h.grade === '지금 응급
 check('v2-16b 중독 기록 4가지·안심 문구 없음', flow('poisoning').notes.join(' ').includes('종류') && !allText.includes('대부분 생존'));
 
 check('v2 금지 항목 없음', !allText.includes('항문낭을 짜') && !allText.includes('굶기') && !allText.includes('이온음료'));
-check('헤더·SW 버전은 v14로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v14') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v14'"));
+check('헤더·SW 버전은 v15로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v15') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v15'"));
 
 const toxic = JSON.parse(fs.readFileSync(path.join(root, 'data/toxic-foods.json'), 'utf8'));
 check('v2-16c 금지 음식 목록 16종 존재', toxic.items.length === 16 && ['chocolate', 'xylitol', 'grapes', 'allium', 'macadamia', 'alcohol', 'caffeine', 'cooked-bones', 'corn-cob', 'yeast-dough', 'moldy-food', 'salt', 'nutmeg', 'fruit-pits', 'raw-salmon', 'avocado'].every(id => toxic.items.some(f => f.id === id)));
@@ -257,8 +257,9 @@ check('v3 iOS 스와이프 차단 코드 없음', !appJs.includes('preventDefaul
 check('v4 검색창·검색 상태·필터 제거', !appJs.includes('soundSearch') && !appJs.includes('bodySearch') &&
   !appJs.includes('healthSearch') && !appJs.includes('soundQuery') && !appJs.includes('bodyQuery') &&
   !appJs.includes('healthQuery') && !indexHtml.includes('class="search"') && !indexHtml.includes('.search{'));
-check('v14 버전 표시·캐시', indexHtml.includes('<div class="ver">v14</div>') &&
-  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v14';"));
+check('v15 버전 표시·캐시·헤더 로고 앱 아이콘 통일', indexHtml.includes('<div class="ver">v15</div>') &&
+  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v15';") &&
+  indexHtml.includes('<img class="mark" src="icon-192.png" alt="멍포네 로고" width="52" height="52">'));
 check('v4 기록 저장 기능 유지', appJs.includes('loadRecords') && appJs.includes('saveRecords') &&
   appJs.includes('REC_KEY') && appJs.includes('saveRecord') && appJs.includes('saveWhyRecord') &&
   appJs.includes('saveChange') && appJs.includes('changeMarks') && appJs.includes('내 기록') &&
