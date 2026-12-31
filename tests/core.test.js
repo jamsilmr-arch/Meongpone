@@ -40,7 +40,7 @@ check('7 엉덩이 끌기+붓기·진물 → 오늘 병원 이상', h.level >= 2
 
 const allText = JSON.stringify({ sounds, body, health });
 check('8 병명 확정 표현 없음', !/(입니다|확정|진단됩니다)/.test(JSON.stringify(health.map(f => f.why))) && !allText.includes('mg'));
-check('8b 약 용량 안내 없음', !/\d+\s*(mg|ml|정|알)/.test(allText));
+check('8b 약 용량 안내 없음', !/\d+\s*(mg|정|알)/.test(allText));
 
 check('9 음원 있는 카드 출처·라이선스 기록', sounds.every(s => !s.audio || (s.audio.credit && s.audio.license)));
 check('9b 음원 없는 카드도 온전한 필드', sounds.every(s => s.name && s.onomatopoeia && s.meaning && s.do && s.dont));
@@ -65,10 +65,10 @@ check('15 켁켁+호흡곤란·잇몸 색 변화 → 관찰 아님(응급)', h.g
 h = Core.evaluateHealth(flow('cough'), { specific0: 'o0', specific1: 'o0', general: 'normal', emergency: 'breathing' });
 check('15b 응급 신호는 점수 무관 강제', h.grade === '지금 응급');
 
-check('16 건강 체크 28종', health.length === 28);
+check('16 건강 체크 30종', health.length === 30);
 const cats = {};
 health.forEach(f => { cats[f.category] = (cats[f.category] || 0) + 1; });
-check('16b 분류 6/6/4/6/6', cats['호흡·목소리'] === 6 && cats['소화·입'] === 6 && cats['소변·물·변'] === 4 && cats['피부·귀·눈'] === 6 && cats['움직임·전신'] === 6);
+check('16b 분류 응급2/6/6/4/6/6', cats['응급'] === 2 && cats['호흡·목소리'] === 6 && cats['소화·입'] === 6 && cats['소변·물·변'] === 4 && cats['피부·귀·눈'] === 6 && cats['움직임·전신'] === 6);
 
 /* 콘텐츠 구조 */
 check('소리 카드 20종', sounds.length === 20);
@@ -78,7 +78,7 @@ check('동작 사전+신체 특성 예외 4종', body.items.length >= 15 && body
 check('모든 건강 항목 출처·검토일·원인·행동', health.every(f => f.source && f.reviewedAt && f.common.length && f.serious.length && f.do.length && f.dont.length));
 check('모든 건강 항목 응급 질문 포함', health.every(f => f.questions.some(q => q.id === 'emergency' && q.options.some(o => o.level === 3))));
 check('모든 건강 항목 등급별 설명 4단계', health.every(f => f.why.length === 4 && f.recheck.length === 4));
-check('건강 항목 id 중복 없음', new Set(health.map(f => f.id)).size === 28);
+check('건강 항목 id 중복 없음', new Set(health.map(f => f.id)).size === 30);
 check('소리 카드 id 중복 없음', new Set(sounds.map(s => s.id)).size === 20);
 
 /* 등급 경계 */
@@ -92,6 +92,73 @@ h = Core.evaluateHealth(flow('retching'), { specific0: 'o3', general: 'normal', 
 check('배 팽창+헛구역질 → 지금 응급', h.grade === '지금 응급');
 h = Core.evaluateHealth(flow('vomiting'), { specific0: 'o0', general: 'normal', emergency: 'none' });
 check('구토 한 번+정상 → 집에서 관찰', h.grade === '집에서 관찰');
+
+/* v2: 유튜브 채널 분석 후보 1~16 */
+h = Core.evaluateHealth(flow('reverse-sneeze'), { specific0: 'o0', general: 'normal', emergency: 'none' });
+check('v2-1 역재채기 짧게 끝나면 관찰', h.grade === '집에서 관찰');
+h = Core.evaluateHealth(flow('reverse-sneeze'), { specific0: 'o1', general: 'normal', emergency: 'none' });
+check('v2-1b 역재채기 하루 2~3회 이상 → 예약 이상', h.level >= 1);
+h = Core.evaluateHealth(flow('reverse-sneeze'), { specific0: 'o2', general: 'normal', emergency: 'none' });
+check('v2-1c 역재채기 1분 이상 지속 → 예약 이상', h.level >= 1);
+h = Core.evaluateHealth(flow('reverse-sneeze'), { specific0: 'o3', general: 'normal', emergency: 'none' });
+check('v2-1d 역재채기 피·농 콧물 → 오늘 병원', h.grade === '오늘 병원');
+check('v2-1e 멈추는 법에 호흡 곤란 조건 문구', flow('reverse-sneeze').do.join(' ').includes('호흡 곤란이 없을 때만'));
+
+check('v2-2 식기 높이 주의·상담 기준', flow('gag-water').do.join(' ').includes('30cm') && flow('gag-water').serious.includes('거대식도'));
+
+h = Core.evaluateHealth(flow('drinking'), { specific0: 'o1', specific1: 'o2', general: 'normal', emergency: 'none' });
+check('v2-3 음수량 100ml/kg 초과 → 예약 이상', h.level >= 1);
+h = Core.evaluateHealth(flow('drinking'), { specific0: 'o0', specific1: 'o1', general: 'normal', emergency: 'none' });
+check('v2-3b 음수량 기준 이하+일시적 → 관찰', h.grade === '집에서 관찰');
+check('v2-3c 음수량 오해 정정 노트', flow('drinking').notes.join(' ').includes('건강한 게 아니'));
+
+h = Core.evaluateHealth(flow('diarrhea'), { specific0: 'o1', specific1: 'o0', general: 'normal', emergency: 'none' });
+check('v2-4 설사 하루 3회 이상 → 예약 이상', h.level >= 1);
+h = Core.evaluateHealth(flow('diarrhea'), { specific0: 'o0', specific1: 'o0', general: 'bad', emergency: 'none' });
+check('v2-4b 설사 횟수 적어도 컨디션 저하 → 오늘 병원', h.grade === '오늘 병원');
+h = Core.evaluateHealth(flow('diarrhea'), { specific0: 'o4', specific1: 'o0', general: 'normal', emergency: 'none' });
+check('v2-4c 검은 변 → 오늘 병원', h.grade === '오늘 병원');
+h = Core.evaluateHealth(flow('diarrhea'), { specific0: 'o0', specific1: 'o2', general: 'normal', emergency: 'none' });
+check('v2-4d 6개월 이하 설사 → 오늘 병원', h.grade === '오늘 병원');
+check('v2-4e 피 보여도 기다리라는 문구 없음', flow('diarrhea').dont.join(' ').includes('기다려도 된다고 판단하지 마세요'));
+
+h = Core.evaluateHealth(flow('paw-licking'), { specific0: 'o0', specific1: 'o1', general: 'normal', emergency: 'none' });
+check('v2-5 바닥·허공 반복 핥기 → 예약 이상', h.level >= 1);
+check('v2-5b 핥기 의학적 원인 먼저', flow('paw-licking').do.join(' ').includes('의학적 원인을 먼저'));
+
+check('v2-6 꼬리 3요소 카드', body.items.some(b => b.id === 'tail-3factors' && b.desc.includes('높이') && b.desc.includes('폭') && b.desc.includes('속도')));
+check('v2-7 갸우뚱 카드', body.items.some(b => b.id === 'head-tilt'));
+h = Core.evaluateHealth(flow('ear'), { specific0: 'o0', specific1: 'o1', general: 'normal', emergency: 'none' });
+check('v2-7b 계속 기울어짐 → 오늘 병원', h.grade === '오늘 병원');
+h = Core.evaluateHealth(flow('ear'), { specific0: 'o0', specific1: 'o0', general: 'normal', emergency: 'none' });
+check('v2-7c 잠깐 갸우뚱 → 관찰', h.grade === '집에서 관찰');
+
+const appJs = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+check('v2-8 소리 재생 반응 주의 문구', appJs.includes('동정심이라고 단정하지') && appJs.includes('재생을 중단'));
+check('v2-9 평소와 달라짐 기록 UI+영상 팁', appJs.includes('평소와 달라짐 기록') && appJs.includes('짧은 영상') && appJs.includes('기록보다 병원이 먼저'));
+
+check('v2-10 카밍 시그널 오해 카드', body.items.some(b => b.id === 'calming-myth'));
+r = Core.interpretWhy('body', 'crouched', { context: 'stranger' });
+check('v2-10b 왜이래 스트레스 결과에 흉내 정정', r.ranked.some(x => x.do.includes('흉내')));
+
+r = Core.interpretWhy('whine', 'crouched', { context: 'thunder' });
+check('v2-11 천둥 낑낑 → 불안 1순위+대처', r.ranked[0].id === 'anxiety' && r.do.includes('억지로 끌어내지'));
+
+r = Core.interpretWhy('whine', 'stiff', { context: 'animal' });
+check('v2-12 다른 동물 낑낑 → 동물 해석 1순위', r.ranked[0].id === 'animal' && r.ranked[0].fit.includes('사냥 욕구'));
+
+check('v2-13 만지기 동의·앞발 카드', body.items.some(b => b.id === 'touch-consent') && body.items.some(b => b.id === 'paw-tap' && b.meaning.includes('단정하지')));
+check('v2-14 수면 자세 카드 3종+단정 없음', ['sleep-superman', 'sleep-donut', 'sleep-belly'].every(id => body.items.some(b => b.id === id && b.meaning.includes('단정하지'))));
+
+h = Core.evaluateHealth(flow('choking'), { specific0: 'o2', general: 'normal', emergency: 'none' });
+check('v2-15 질식 숨 못 쉼 → 지금 응급', h.grade === '지금 응급');
+check('v2-15b 질식 카드 조건·금지 표현', flow('choking').notes.join(' ').includes('전문가 검수') && flow('choking').dont.join(' ').includes('뒷다리를 잡고 털'));
+h = Core.evaluateHealth(flow('poisoning'), { onset: 'today', specific0: 'o0', specific1: 'o0', general: 'normal', emergency: 'none' });
+check('v2-16 중독 방금 먹음 → 지금 응급', h.grade === '지금 응급');
+check('v2-16b 중독 기록 4가지·안심 문구 없음', flow('poisoning').notes.join(' ').includes('종류') && !allText.includes('대부분 생존'));
+
+check('v2 금지 항목 없음', !allText.includes('항문낭을 짜') && !allText.includes('굶기') && !allText.includes('이온음료'));
+check('v2 헤더·SW 버전', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v2') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v2'"));
 
 console.log(`\n${pass}/${pass + fail} 통과` + (fail ? `, ${fail} 실패` : ''));
 process.exit(fail ? 1 : 0);

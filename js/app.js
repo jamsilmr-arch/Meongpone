@@ -18,7 +18,7 @@
     soundQuery: '', soundCat: '전체', openSound: null,
     bodyQuery: '',
     why: { signal: null, tension: null, context: 'none', sudden: false, painTouch: false, appetiteChange: false },
-    healthQuery: '', flowId: null, answers: {}, result: null,
+    healthQuery: '', flowId: null, answers: {}, result: null, changeMarks: [],
   };
 
   /* ---------- 기록 (기기 내 localStorage) ---------- */
@@ -47,7 +47,7 @@
       (state.soundCat === '전체' || s.category === state.soundCat) &&
       (!q || (s.name + s.onomatopoeia + s.meaning + s.category).includes(q)));
     let html = '<h1>소리 사전</h1><div class="desc">예시 소리와 비교해 비슷한 카드를 찾아보세요. 소리만으로 단정하지 말고 몸짓과 상황을 함께 보세요.</div>' +
-      '<div class="notice">예시 소리는 <b>작은 볼륨으로, 강아지와 떨어져서</b> 들어주세요. 크게 재생하면 강아지가 흥분할 수 있어요. 소리가 나지 않으면 iPhone 무음 모드(측면 스위치)를 확인해주세요.</div>' +
+      '<div class="notice">예시 소리는 <b>작은 볼륨으로, 강아지와 떨어져서</b> 들어주세요. 크게 재생하면 강아지가 흥분할 수 있어요. 소리가 나지 않으면 iPhone 무음 모드(측면 스위치)를 확인해주세요.<br>낑낑 소리를 듣고 다가오는 행동을 동정심이라고 단정하지 마세요. 호기심일 수도 있어요. 입술 핥기, 하품, 몸 낮추기, 떨림이 보이면 스트레스 신호이니 재생을 중단하세요.</div>' +
       '<input class="search" id="soundSearch" placeholder="낑낑, 으르렁, 하울링 검색" value="' + esc(state.soundQuery) + '">' +
       '<div class="chips">' + cats.map(c => '<button class="chip' + (c === state.soundCat ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>';
     if (!list.length) html += '<div class="empty">찾는 소리가 없어요. 다른 단어로 검색해보세요.</div>';
@@ -127,6 +127,7 @@
   const CONTEXTS = [
     ['none', '해당 없음'], ['door', '현관·낯선 소리'], ['food', '음식·장난감 앞'],
     ['play', '놀이 중'], ['alone', '혼자 있을 때'], ['night', '밤'], ['stranger', '낯선 사람·개'],
+    ['thunder', '천둥·큰 소음'], ['animal', '다른 동물'],
   ];
   function renderWhy() {
     const w = state.why;
@@ -179,6 +180,11 @@
       html += '<div class="group-title">' + esc(cat) + '</div><div class="grid">' +
         list.map(f => '<button class="item" data-flow="' + esc(f.id) + '">' + esc(f.title) + '<small>' + esc(f.subtitle) + '</small></button>').join('') + '</div>';
     });
+    const CHANGE_MARKS = ['갑자기 조용해짐', '밥을 남김', '걷는 모습이 달라짐', '잠자리·수면이 달라짐', '반응이 둔해짐', '숨는 시간이 늘음'];
+    html += '<div class="group-title">평소와 달라짐 기록</div>' +
+      '<div class="card"><p>평소와 달라진 점을 골라 기록해두면 진료에 도움이 돼요. 병원에서는 긴장해서 증상이 안 보일 수 있으니, 집에서 찍은 짧은 영상도 함께 보여주세요. 단, 응급 신호가 있으면 기록보다 병원이 먼저예요.</p>' +
+      '<div class="chips" style="margin-top:11px">' + CHANGE_MARKS.map(m => '<button class="chip' + (state.changeMarks.includes(m) ? ' on' : '') + '" data-change="' + esc(m) + '">' + esc(m) + '</button>').join('') + '</div>' +
+      '<div class="actions"><button class="primary" id="saveChange">달라짐 기록 저장</button></div></div>';
     const records = loadRecords();
     html += '<div class="group-title">내 기록</div>';
     if (!records.length) {
@@ -194,6 +200,28 @@
     const search = document.getElementById('healthSearch');
     search.addEventListener('input', () => { state.healthQuery = search.value; renderHealth(); const el = document.getElementById('healthSearch'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
     main.querySelectorAll('[data-flow]').forEach(b => b.onclick = () => openFlow(b.dataset.flow));
+    main.querySelectorAll('[data-change]').forEach(b => b.onclick = () => {
+      const m = b.dataset.change;
+      state.changeMarks = state.changeMarks.includes(m) ? state.changeMarks.filter(x => x !== m) : state.changeMarks.concat(m);
+      renderHealth();
+    });
+    const saveChange = document.getElementById('saveChange');
+    if (saveChange) saveChange.onclick = () => {
+      if (!state.changeMarks.length) { toast('달라진 점을 먼저 골라주세요'); return; }
+      const list = loadRecords();
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const when = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+      list.unshift({
+        title: '평소와 달라짐', grade: '기록', when: when,
+        summary: '[멍포네 평소와 달라짐 기록]\n기록 시간: ' + when + '\n달라진 점: ' + state.changeMarks.join(', ') +
+          '\n병원 팁: 집에서 찍은 짧은 영상을 함께 보여주세요. 응급 신호가 있으면 기록보다 병원이 먼저예요.',
+      });
+      saveRecords(list);
+      state.changeMarks = [];
+      renderHealth();
+      toast('달라짐 기록을 이 기기에 저장했어요');
+    };
     main.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
       const list = loadRecords(); list.splice(Number(b.dataset.del), 1); saveRecords(list); renderHealth(); toast('기록을 삭제했어요');
     });
@@ -212,6 +240,9 @@
     if (state.result) return renderResult(flow);
     let html = '<button class="back" id="backHealth">← 건강 체크 목록</button>' +
       '<h1>' + esc(flow.title) + '</h1><div class="desc">' + esc(flow.subtitle) + ' · 아는 만큼만 골라도 결과를 볼 수 있어요.</div>';
+    if (flow.notes && flow.notes.length) {
+      html += '<div class="notice"><b>꼭 알아둘 점</b><br>' + flow.notes.map(esc).join('<br>') + '</div>';
+    }
     flow.questions.forEach(q => {
       html += '<div class="q">' + esc(q.label) + '</div><div class="opts">' +
         q.options.map(o => '<button class="opt' + (state.answers[q.id] === o.id ? ' on' : '') + '" data-q="' + esc(q.id) + '" data-o="' + esc(o.id) + '">' + esc(o.label) + '</button>').join('') + '</div>';
@@ -247,6 +278,8 @@
       '<div class="yes"><b>하기</b>' + r.do.map(esc).join('<br>') + '</div>' +
       '<div class="no"><b>하지 않기</b>' + r.dont.map(esc).join('<br>') + '</div></div></div>' +
       '<div class="section"><h3>언제 다시 확인할까요?</h3><p>' + esc(r.recheck) + '</p></div>' +
+      (r.notes && r.notes.length ? '<div class="section"><h3>꼭 알아둘 점</h3><ul>' + r.notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>' : '') +
+      '<div class="section"><h3>병원에 갈 때</h3><p>병원에서는 긴장해서 증상이 안 보일 수 있어요. 집에서 찍은 짧은 영상을 보여주세요. 단, 응급 신호가 있으면 기록보다 병원이 먼저예요.</p></div>' +
       '<div class="summary-box"><h3>병원용 요약 미리보기</h3><pre>' + esc(summary) + '</pre></div>' +
       '<div class="actions"><button class="primary' + (r.level === 3 ? ' lv3btn' : r.level === 2 ? ' lv2btn' : '') + '" id="copySummary">요약 복사</button>' +
       '<button class="secondary" id="saveRecord">기록 저장</button></div>' +
