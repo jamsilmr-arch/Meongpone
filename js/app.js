@@ -390,7 +390,7 @@
       if (!state.changeMarks.length) { toast('달라진 모습을 먼저 골라주세요'); return; }
       const marks = state.changeMarks.slice();
       addRecord('평소와 달라짐', marks.join(', '),
-        '[멍포네 평소와 달라짐 기록]\n기록 시간: ' + formatRecordTime(new Date().toISOString()) + '\n선택한 변화: ' + marks.join(', '));
+        '[멍게 평소와 달라짐 기록]\n기록 시간: ' + formatRecordTime(new Date().toISOString()) + '\n선택한 변화: ' + marks.join(', '));
       state.changeMarks = [];
       renderHealth();
     };

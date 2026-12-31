@@ -1,5 +1,5 @@
 'use strict';
-/* 멍포네 코어 로직: 종합 해석 + 건강 등급 판정 + 병원용 요약.
+/* 멍게 코어 로직: 종합 해석 + 건강 등급 판정 + 병원용 요약.
    브라우저(window.MeongponeCore)와 Node 테스트 양쪽에서 쓴다. */
 (function (root, factory) {
   const api = factory();
@@ -428,7 +428,7 @@
     const stamp = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
       ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
     const lines = [
-      '[멍포네 건강 요약]',
+      '[멍게 건강 요약]',
       '기록 시간: ' + stamp,
       '체크 항목: ' + flow.title,
       '안내 등급: ' + result.grade + ' (병명 진단이 아닌 병원 방문 시점 안내)',
@@ -446,7 +446,7 @@
     const stamp = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
       ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
     const lines = [
-      '[멍포네 종합 해석 기록]',
+      '[멍게 종합 해석 기록]',
       '기록 시간: ' + stamp,
       '신호: ' + input.signalLabel,
       '몸 상태: ' + input.tensionLabel,
