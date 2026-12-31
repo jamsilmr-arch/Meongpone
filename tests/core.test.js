@@ -158,7 +158,7 @@ check('v2-16 중독 방금 먹음 → 지금 응급', h.grade === '지금 응급
 check('v2-16b 중독 기록 4가지·안심 문구 없음', flow('poisoning').notes.join(' ').includes('종류') && !allText.includes('대부분 생존'));
 
 check('v2 금지 항목 없음', !allText.includes('항문낭을 짜') && !allText.includes('굶기') && !allText.includes('이온음료'));
-check('헤더·SW 버전은 v6로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v6') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v6'"));
+check('헤더·SW 버전은 v8로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v8') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v8'"));
 
 const toxic = JSON.parse(fs.readFileSync(path.join(root, 'data/toxic-foods.json'), 'utf8'));
 check('v2-16c 금지 음식 목록 16종 존재', toxic.items.length === 16 && ['chocolate', 'xylitol', 'grapes', 'allium', 'macadamia', 'alcohol', 'caffeine', 'cooked-bones', 'corn-cob', 'yeast-dough', 'moldy-food', 'salt', 'nutmeg', 'fruit-pits', 'raw-salmon', 'avocado'].every(id => toxic.items.some(f => f.id === id)));
@@ -256,8 +256,8 @@ check('v3 iOS 스와이프 차단 코드 없음', !appJs.includes('preventDefaul
 check('v4 검색창·검색 상태·필터 제거', !appJs.includes('soundSearch') && !appJs.includes('bodySearch') &&
   !appJs.includes('healthSearch') && !appJs.includes('soundQuery') && !appJs.includes('bodyQuery') &&
   !appJs.includes('healthQuery') && !indexHtml.includes('class="search"') && !indexHtml.includes('.search{'));
-check('v6 버전 표시·캐시', indexHtml.includes('<div class="ver">v6</div>') &&
-  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v6';"));
+check('v8 버전 표시·캐시', indexHtml.includes('<div class="ver">v8</div>') &&
+  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v8';"));
 check('v4 기록 저장 기능 유지', appJs.includes('loadRecords') && appJs.includes('saveRecords') &&
   appJs.includes('REC_KEY') && appJs.includes('saveRecord') && appJs.includes('saveWhyRecord') &&
   appJs.includes('saveChange') && appJs.includes('changeMarks') && appJs.includes('내 기록') &&
@@ -307,6 +307,30 @@ check('v6 favicon·apple-touch-icon 새 아이콘, SW 캐시 포함',
   indexHtml.includes('<link rel="apple-touch-icon" href="icon-192.png">') &&
   ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].every(f =>
     fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("'" + f + "'")));
+
+/* v7 예시 듣기 버튼 오른쪽 상단 */
+check('v7 예시 듣기 버튼 카드 상단 행·flex 고정', appJs.includes('class="card-head"') &&
+  appJs.includes('class="card-title"') && indexHtml.includes('.card-head{display:flex') &&
+  indexHtml.includes('.card-title{flex:1 1 auto;min-width:0}') &&
+  indexHtml.includes('.play{flex:0 0 auto') && !appJs.includes('audio-row'));
+check('v7 음원 없음 표시·aria-pressed', appJs.includes('class="audio-pending">음원 준비 중') &&
+  appJs.includes('aria-pressed') && appJs.includes('▶ 예시 듣기') && appJs.includes('■ 정지'));
+check('v8 음원 설명 문구 상시 표시 제거·출처 펼침에만 표시', !appJs.includes('audio-credit') &&
+  !appJs.includes('s.audio.credit') && appJs.includes('esc(s.audio.creator)') &&
+  appJs.includes('esc(s.audio.license)') && appJs.includes('녹음 맥락: ') &&
+  appJs.includes('음원 원본 페이지'));
+
+/* v7 출처 제일 하단 */
+check('v7 소리 카드 출처가 토글 버튼 아래 마지막 요소', (() => {
+  const seg = appJs.slice(appJs.indexOf('function renderSound'), appJs.indexOf('function renderBody'));
+  return seg.indexOf('class="toggle"') > -1 && seg.indexOf('class="toggle"') < seg.indexOf('sourceFold(s.source') &&
+    seg.includes("sourceFold(s.source") && seg.trimEnd().includes("'</div>';");
+})());
+check('v7 전 카드 출처 마지막·구분선', appJs.includes("sourceFold(b.source, b.reviewedAt, b.sourceUrl) + '</div>'") &&
+  appJs.includes("sourceFold(e.source, e.reviewedAt, e.sourceUrl) + '</div>'") &&
+  appJs.includes("sourceFold(f.source, f.reviewedAt, f.sourceUrl) + '</details>'") &&
+  appJs.includes("sourceFold(DATA.toxicSource, DATA.toxicReviewedAt, DATA.toxicSourceUrl) + '</div>'") &&
+  indexHtml.includes('details.source-fold{margin-top:13px;border-top:1px solid var(--surface);padding-top:10px}'));
 
 console.log(`\n${pass}/${pass + fail} 통과` + (fail ? `, ${fail} 실패` : ''));
 process.exit(fail ? 1 : 0);
