@@ -3,7 +3,7 @@
 강아지 소리·동작·건강 신호 사전. 정적 PWA이며 서버 없이 기기 안에서 동작합니다.
 
 - 배포: https://jamsilmr-arch.github.io/Meongpone/
-- 버전: v23 (2026-12-31)
+- 버전: v25 (2027-01-02)
 - 영문 이름 `Meongpone`은 저장소 이름 기본값입니다. 앱 영문 표기는 아직 정하지 않았습니다.
 
 ## 구성
@@ -26,7 +26,7 @@
 
 - `index.html`, `js/app.js`, `js/core.js`(해석·등급 로직)
 - `data/sounds.json`, `data/body-signals.json`, `data/health-flows.json`, `data/toxic-foods.json`, `data/snacks.json`, `audio/*.mp3`
-- `sw.js`, `manifest-meongge.webmanifest`, `icon.svg`
+- `sw.js`, `manifest-meongge.webmanifest`, `icon.svg`, `icon-maskable.svg`
 - `tests/core.test.js`: `node tests/core.test.js`
 - v7에서 소리 카드의 예시 듣기 버튼을 카드 오른쪽 상단으로 이동했습니다. 음원 없는 7종은 같은 자리에 음원 준비 중 표시를 두고, 접힘 출처 토글은 소리·동작·건강 모든 카드의 제일 하단(구분선 아래)에 둡니다.
 - v8에서 소리 카드에 상시 보이던 음원 제작자·CC0·녹음 맥락 설명 문구를 제거했습니다. 제작자·라이선스·녹음 맥락·원본 링크는 카드 제일 하단 출처를 펼쳤을 때만 표시합니다.
@@ -38,6 +38,7 @@
 - v12에서 동작 수면 자세에 옆으로 누워·사자 자세·벽·가구에 기대어·앞발로 얼굴 가리고·코를 꼬리에 묻고 웅크려 자기 5종을 추가해 수면 자세 8종, 동작 사전 33종이 됐습니다. 심리 단정 없이 관찰 단서·체온 조절·건강 체크 연결만 적고, 출처를 확인한 3종은 PetMD를, 확인하지 못한 2종은 출처 미확인으로 표시합니다.
 - v14에서 감사 권고대로 꼬리·도넛 수면·카밍 시그널·반복 울음·이완 소리를 병합하고, 이빨 딱딱거림·수면 자세 4종·고양이·새 상황을 삭제했습니다. 역재채기·핥기·중독 증상·수면·간식 공통 문구를 역할 분리해 축소하고, 질식·중독·응급 증상·병원/차/천둥 상황·노령/자원 지키기 단서는 유지했습니다. 소리 17종·동작 26종·상황 19종입니다.
 - v15에서 인앱 헤더 로고를 앱 아이콘(icon-192.png)과 통일했습니다. 워드마크·부제·버전 배지는 유지합니다.
+- v25에서 승인 샘플대로 아이콘을 교체했습니다. 기존 강아지 얼굴+소리 파동 로고 모양을 유지하고 크림(#FBF7F0) 바깥 둥근 사각 안에 테라코타(#B65C38) 안쪽 사각, 크림 얼굴, 세이지 코·파동으로 바꿨으며, SVG(icon.svg, icon-maskable.svg는 전면 테라코타·안전영역 축소)를 favicon·apple-touch-icon·manifest 아이콘(any/maskable)·헤더 로고·서비스워커 캐시에 ?v=25 캐시 버스팅으로 연결했습니다. PNG(icon-192/512, icon-maskable-512, apple-touch-icon 180)도 같은 디자인으로 로컬 재생성했습니다. 홈 화면 아이콘은 재설치해야 바뀔 수 있습니다.
 - v23에서 설치 팝업 이름 캐시 문제를 수정했습니다. manifest를 새 파일명(manifest-meongge.webmanifest, name/short_name 멍게, 아이콘은 v22 파일명 유지)으로 교체하고 index.html manifest 링크와 서비스워커 ASSETS를 새 파일명으로 바꿔 옛 이름이 캐시에서 재사용되지 않게 했습니다.
 - v22에서 로고 캐시 문제를 수정했습니다. 십자 제거·가득 채운 아이콘 내용을 새 파일명(icon-192-v22.png·icon-512-v22.png·icon-maskable-512-v22.png)으로 교체해 헤더 로고·favicon·apple-touch-icon·manifest·서비스워커 캐시가 옛 아이콘을 재사용하지 않게 했습니다.
 - v21에서 승인 샘플대로 앱 이름과 타이틀을 기존 이름에서 멍게로 바꿨습니다. 헤더 워드마크·브라우저 탭 제목·manifest name/short_name·앱 안 표시 문구를 전부 멍게로 교체했고, 기록 보존을 위해 localStorage 키 `meongpone.records.v1`과 저장소·URL·폴더명은 유지합니다.
