@@ -158,7 +158,7 @@ check('v2-16 중독 방금 먹음 → 지금 응급', h.grade === '지금 응급
 check('v2-16b 중독 기록 4가지·안심 문구 없음', flow('poisoning').notes.join(' ').includes('종류') && !allText.includes('대부분 생존'));
 
 check('v2 금지 항목 없음', !allText.includes('항문낭을 짜') && !allText.includes('굶기') && !allText.includes('이온음료'));
-check('헤더·SW 버전은 v23으로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v23') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v23'"));
+check('헤더·SW 버전은 v24로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v24') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v24'"));
 
 const toxic = JSON.parse(fs.readFileSync(path.join(root, 'data/toxic-foods.json'), 'utf8'));
 check('v2-16c 금지 음식 목록 16종 존재', toxic.items.length === 16 && ['chocolate', 'xylitol', 'grapes', 'allium', 'macadamia', 'alcohol', 'caffeine', 'cooked-bones', 'corn-cob', 'yeast-dough', 'moldy-food', 'salt', 'nutmeg', 'fruit-pits', 'raw-salmon', 'avocado'].every(id => toxic.items.some(f => f.id === id)));
@@ -238,7 +238,7 @@ check('v3 메뉴명 종합 해석·옛 이름 없음', indexHtml.includes('aria-
 check('v3 하단 B안 SVG 아이콘·문자 기호 제거', (indexHtml.match(/<svg viewBox="0 0 24 24"/g) || []).length === 5 &&
   indexHtml.includes('ellipse cx="5.2"') && indexHtml.includes('m12 3 9 4.5') && indexHtml.includes('M12 3 5 5.5') &&
   !indexHtml.includes('<b>◐</b>') && !indexHtml.includes('<b>?</b>') && !indexHtml.includes('<b>＋</b>'));
-check('v3 하단 선택 캐러멜·라벨 줄바꿈 방지', indexHtml.includes('nav button.on svg{color:#B96F24}') && indexHtml.includes('white-space:nowrap'));
+check('v24 하단 선택 테라코타·라벨 줄바꿈 방지', indexHtml.includes('nav button.on svg{color:#B65C38}') && indexHtml.includes('white-space:nowrap'));
 
 /* popstate 시뮬레이션 */
 const histSound = {app:'meongpone',tab:'sound',flowId:null,hasResult:false,depth:0,detail:null};
@@ -257,8 +257,11 @@ check('v3 iOS 스와이프 차단 코드 없음', !appJs.includes('preventDefaul
 check('v4 검색창·검색 상태·필터 제거', !appJs.includes('soundSearch') && !appJs.includes('bodySearch') &&
   !appJs.includes('healthSearch') && !appJs.includes('soundQuery') && !appJs.includes('bodyQuery') &&
   !appJs.includes('healthQuery') && !indexHtml.includes('class="search"') && !indexHtml.includes('.search{'));
-check('v23 버전 표시·캐시·멍게 이름·십자 제거 로고 가득 채움', indexHtml.includes('<div class="ver">v23</div>') &&
-  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v23';") &&
+check('v24 버전 표시·캐시·멍게 이름·F 테마·응급 레드 유지', indexHtml.includes('<div class="ver">v24</div>') &&
+  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v24';") &&
+  indexHtml.includes('--bg:#FBF7F0') && indexHtml.includes('--brown:#B65C38') &&
+  indexHtml.includes('--sage:#7D8C6F') && indexHtml.includes('--ink:#3E3A34') &&
+  indexHtml.includes('--red:#C62828') && indexHtml.includes('--orange:#E65100') &&
   indexHtml.includes('<title>멍게. 강아지 소리·동작·건강 신호 사전</title>') &&
   indexHtml.includes('<div class="word">멍게<span>.</span></div>') &&
   fs.readFileSync(path.join(root, 'manifest-meongge.webmanifest'), 'utf8').includes('"name":"멍게"') &&
