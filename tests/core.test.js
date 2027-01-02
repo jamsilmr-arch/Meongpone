@@ -158,7 +158,7 @@ check('v2-16 중독 방금 먹음 → 지금 응급', h.grade === '지금 응급
 check('v2-16b 중독 기록 4가지·안심 문구 없음', flow('poisoning').notes.join(' ').includes('종류') && !allText.includes('대부분 생존'));
 
 check('v2 금지 항목 없음', !allText.includes('항문낭을 짜') && !allText.includes('굶기') && !allText.includes('이온음료'));
-check('헤더·SW 버전은 v25로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v25') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v25'"));
+check('헤더·SW 버전은 v26으로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v26') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v26'"));
 
 const toxic = JSON.parse(fs.readFileSync(path.join(root, 'data/toxic-foods.json'), 'utf8'));
 check('v2-16c 금지 음식 목록 16종 존재', toxic.items.length === 16 && ['chocolate', 'xylitol', 'grapes', 'allium', 'macadamia', 'alcohol', 'caffeine', 'cooked-bones', 'corn-cob', 'yeast-dough', 'moldy-food', 'salt', 'nutmeg', 'fruit-pits', 'raw-salmon', 'avocado'].every(id => toxic.items.some(f => f.id === id)));
@@ -257,8 +257,8 @@ check('v3 iOS 스와이프 차단 코드 없음', !appJs.includes('preventDefaul
 check('v4 검색창·검색 상태·필터 제거', !appJs.includes('soundSearch') && !appJs.includes('bodySearch') &&
   !appJs.includes('healthSearch') && !appJs.includes('soundQuery') && !appJs.includes('bodyQuery') &&
   !appJs.includes('healthQuery') && !indexHtml.includes('class="search"') && !indexHtml.includes('.search{'));
-check('v25 버전 표시·캐시·멍게 이름·F 테마·응급 레드 유지', indexHtml.includes('<div class="ver">v25</div>') &&
-  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v25';") &&
+check('v26 버전 표시·캐시·멍게 이름·F 테마·응급 레드 유지', indexHtml.includes('<div class="ver">v26</div>') &&
+  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v26';") &&
   indexHtml.includes('--bg:#FBF7F0') && indexHtml.includes('--brown:#B65C38') &&
   indexHtml.includes('--sage:#7D8C6F') && indexHtml.includes('--ink:#3E3A34') &&
   indexHtml.includes('--red:#C62828') && indexHtml.includes('--orange:#E65100') &&
@@ -272,7 +272,7 @@ check('v25 버전 표시·캐시·멍게 이름·F 테마·응급 레드 유지'
   !fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("'manifest.webmanifest'") &&
   !indexHtml.includes('멍포네') && !appJs.includes('멍포네') &&
   appJs.includes("const REC_KEY = 'meongpone.records.v1';") &&
-  indexHtml.includes('<img class="mark" src="icon.svg?v=25" alt="멍게 로고" width="68" height="68">') &&
+  indexHtml.includes('<img class="mark" src="icon-512-v22.png" alt="멍게 로고" width="68" height="68">') &&
   indexHtml.includes('.mark{width:68px;height:68px;padding:0;border-radius:16px;object-fit:cover;overflow:hidden;') &&
   indexHtml.includes('@media(max-width:380px)') && indexHtml.includes('.mark{width:62px;height:62px}'));
 check('v4 기록 저장 기능 유지', appJs.includes('loadRecords') && appJs.includes('saveRecords') &&
@@ -328,33 +328,26 @@ check('v18 견종별 특성 칩 하나만 표시·저장/점수 연결 없음',
 
 /* v6 앱 아이콘 */
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest-meongge.webmanifest'), 'utf8'));
-check('v25 manifest 아이콘 SVG any + maskable SVG',
-  manifest.icons.length === 2 &&
-  manifest.icons.some(i => i.src === 'icon.svg?v=25' && i.type === 'image/svg+xml' && i.purpose === 'any') &&
-  manifest.icons.some(i => i.src === 'icon-maskable.svg?v=25' && i.type === 'image/svg+xml' && i.purpose === 'maskable') &&
-  manifest.icons.every(i => fs.existsSync(path.join(root, i.src.split('?')[0]))));
-check('v25 favicon·apple-touch-icon 새 SVG 아이콘, SW 캐시 포함·옛 PNG 참조 없음',
-  indexHtml.includes('<link rel="icon" href="icon.svg?v=25" type="image/svg+xml">') &&
-  indexHtml.includes('<link rel="apple-touch-icon" href="icon.svg?v=25">') &&
-  !indexHtml.includes('icon-192-v25.png') && !indexHtml.includes('icon-512-v25.png') &&
-  !indexHtml.includes('apple-touch-icon.png') &&
-  ['icon.svg', 'icon-maskable.svg'].every(f =>
-    fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("'" + f + "'")) &&
-  !fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes('.png'));
-check('v25 아이콘 사양 크림 바깥·테라코타 안쪽·크림 강아지 얼굴·세이지 파동, maskable 전면 테라코타·안전영역 축소', (() => {
+check('v26 manifest 아이콘 원래 PNG v22 any+maskable 복원',
+  manifest.icons.length === 3 &&
+  manifest.icons.some(i => i.src === 'icon-192-v22.png' && i.type === 'image/png' && i.purpose === 'any') &&
+  manifest.icons.some(i => i.src === 'icon-512-v22.png' && i.type === 'image/png' && i.purpose === 'any') &&
+  manifest.icons.some(i => i.src === 'icon-maskable-512-v22.png' && i.type === 'image/png' && i.purpose === 'maskable') &&
+  manifest.icons.every(i => fs.existsSync(path.join(root, i.src))));
+check('v26 favicon·apple-touch-icon 원래 PNG, SW 캐시 포함·테마 SVG 참조 없음',
+  indexHtml.includes('<link rel="icon" href="icon-192-v22.png" type="image/png">') &&
+  indexHtml.includes('<link rel="apple-touch-icon" href="icon-192-v22.png">') &&
+  !indexHtml.includes('icon.svg?v=25') && !indexHtml.includes('icon-maskable.svg') &&
+  ['icon-192-v22.png', 'icon-512-v22.png', 'icon-maskable-512-v22.png'].every(f =>
+    fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("'" + f + "'")));
+check('v26 아이콘 SVG 원래 색상 복원(브라운 배경·크림 얼굴·골드 파동)', (() => {
   const svg = fs.readFileSync(path.join(root, 'icon.svg'), 'utf8');
-  const mask = fs.readFileSync(path.join(root, 'icon-maskable.svg'), 'utf8');
-  return svg.includes('<rect width="512" height="512" rx="112" fill="#FBF7F0"/>') &&
-    svg.includes('<rect x="56" y="56" width="400" height="400" rx="96" fill="#B65C38"/>') &&
-    svg.includes('<ellipse cx="24" cy="29" rx="11" ry="9" fill="#FBF7F0"/>') &&
-    svg.includes('stroke="#7D8C6F"') && !svg.includes('<text') &&
-    mask.includes('<rect width="512" height="512" fill="#B65C38"/>') &&
-    mask.includes('scale(0.8)') && mask.includes('fill="#FBF7F0"');
+  return svg.includes('fill="#FAF5EC"') && svg.includes('fill="#3B2416"') &&
+    svg.includes('fill="#FFF8EC"') && svg.includes('stroke="#C98A3D"') &&
+    !svg.includes('#B65C38') && !svg.includes('#7D8C6F');
 })());
-check('v25 PNG 아이콘 규격·시그니처', [
-  ['icon-192.png', 192], ['icon-512.png', 512], ['icon-maskable-512.png', 512],
-  ['icon-192-v25.png', 192], ['icon-512-v25.png', 512], ['icon-maskable-512-v25.png', 512],
-  ['apple-touch-icon.png', 180],
+check('v26 원래 PNG 아이콘 규격·시그니처', [
+  ['icon-192-v22.png', 192], ['icon-512-v22.png', 512], ['icon-maskable-512-v22.png', 512],
 ].every(([f, size]) => {
   const b = fs.readFileSync(path.join(root, f));
   return b.readUInt32BE(0) === 0x89504e47 && b.readUInt32BE(16) === size && b.readUInt32BE(20) === size;
