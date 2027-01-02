@@ -158,10 +158,10 @@ check('v2-16 중독 방금 먹음 → 지금 응급', h.grade === '지금 응급
 check('v2-16b 중독 기록 4가지·안심 문구 없음', flow('poisoning').notes.join(' ').includes('종류') && !allText.includes('대부분 생존'));
 
 check('v2 금지 항목 없음', !allText.includes('항문낭을 짜') && !allText.includes('굶기') && !allText.includes('이온음료'));
-check('헤더·SW 버전은 v26으로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v26') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v26'"));
+check('헤더·SW 버전은 v27으로 갱신', fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('class="ver">v27') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("VERSION = 'v27'"));
 
 const toxic = JSON.parse(fs.readFileSync(path.join(root, 'data/toxic-foods.json'), 'utf8'));
-check('v2-16c 금지 음식 목록 16종 존재', toxic.items.length === 16 && ['chocolate', 'xylitol', 'grapes', 'allium', 'macadamia', 'alcohol', 'caffeine', 'cooked-bones', 'corn-cob', 'yeast-dough', 'moldy-food', 'salt', 'nutmeg', 'fruit-pits', 'raw-salmon', 'avocado'].every(id => toxic.items.some(f => f.id === id)));
+check('v2-16c 기존 금지·주의 음식 16종 존재', toxic.items.length >= 16 && ['chocolate', 'xylitol', 'grapes', 'allium', 'macadamia', 'alcohol', 'caffeine', 'cooked-bones', 'corn-cob', 'yeast-dough', 'moldy-food', 'salt', 'nutmeg', 'fruit-pits', 'raw-salmon', 'avocado'].every(id => toxic.items.some(f => f.id === id)));
 check('v2-16d 음식별 이유·증상·발현·행동·출처', toxic.items.every(f => f.why && f.symptoms && f.onset && f.action && f.source && f.reviewedAt));
 check('v2-16e 아보카도·육두구·생연어는 주의 구분', ['avocado', 'nutmeg', 'raw-salmon'].every(id => toxic.items.find(f => f.id === id).level === '주의') && toxic.items.find(f => f.id === 'raw-salmon').why.includes('지역 한정'));
 check('v2-16f 병원 증상 목록 9종', toxic.hospitalSymptoms.length === 9 && toxic.hospitalSymptoms.join(' ').includes('황달'));
@@ -257,8 +257,8 @@ check('v3 iOS 스와이프 차단 코드 없음', !appJs.includes('preventDefaul
 check('v4 검색창·검색 상태·필터 제거', !appJs.includes('soundSearch') && !appJs.includes('bodySearch') &&
   !appJs.includes('healthSearch') && !appJs.includes('soundQuery') && !appJs.includes('bodyQuery') &&
   !appJs.includes('healthQuery') && !indexHtml.includes('class="search"') && !indexHtml.includes('.search{'));
-check('v26 버전 표시·캐시·멍게 이름·F 테마·응급 레드 유지', indexHtml.includes('<div class="ver">v26</div>') &&
-  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v26';") &&
+check('v27 버전 표시·캐시·멍게 이름·F 테마·응급 레드 유지', indexHtml.includes('<div class="ver">v27</div>') &&
+  fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes("const VERSION = 'v27';") &&
   indexHtml.includes('--bg:#FBF7F0') && indexHtml.includes('--brown:#B65C38') &&
   indexHtml.includes('--sage:#7D8C6F') && indexHtml.includes('--ink:#3E3A34') &&
   indexHtml.includes('--red:#C62828') && indexHtml.includes('--orange:#E65100') &&
@@ -405,7 +405,7 @@ check('v10 무음 모드·동정심 문장 제거, 나머지 안내·설명 유�
 
 /* v11 간식 탭 */
 const snacks = JSON.parse(fs.readFileSync(path.join(root, 'data/snacks.json'), 'utf8'));
-check('v11 좋은 간식 8종·주는 방법·주의점·출처', snacks.items.length === 8 &&
+check('v27 좋은 간식 30종·주는 방법·주의점·출처', snacks.items.length === 30 &&
   ['carrot','cucumber','apple','blueberry','sweet-potato','pumpkin','green-beans','watermelon'].every(id => snacks.items.some(f => f.id === id)) &&
   snacks.items.every(f => f.how && f.caution && f.source && f.reviewedAt));
 check('v11 사과 씨·심, 수박 씨·껍질, 고구마 생것 금지 안내',
@@ -466,12 +466,52 @@ check('v14 역재채기·핥기·중독 역할 분리 축소', sounds.find(x => 
 check('v14 낮아도 유지 항목 유지', !!flow('choking') && !!flow('poisoning') &&
   ['vetGroom','car','thunder'].every(c => Core.WHY_CONTEXTS.some(x => x[0] === c)) &&
   Core.WHY_CLUES.some(c => c[0] === 'senior') && Core.WHY_CLUES.some(c => c[0] === 'resourceGuard'));
-check('v14 간식 저빈도 뒤쪽 배치·공통 문구 축소', snacks.items.map(f => f.id).join(',') === 'carrot,apple,blueberry,sweet-potato,cucumber,pumpkin,green-beans,watermelon' &&
-  snacks.items.every(f => !f.how.includes('소량만') && !f.caution.includes('처음에는 조금만')) &&
+check('v14 기존 좋은 간식 8종 앞쪽 순서 유지', snacks.items.slice(0, 8).map(f => f.id).join(',') === 'carrot,apple,blueberry,sweet-potato,cucumber,pumpkin,green-beans,watermelon' &&
+  snacks.items.slice(0, 8).every(f => !f.how.includes('소량만') && !f.caution.includes('처음에는 조금만')) &&
   appJs.includes('깨끗이 씻어 소량만'));
 check('v14 짧은 하울링·지루함 짖음·음수량 축소', sounds.find(x => x.id === 'howl-answer').meaning.length < 45 &&
   sounds.find(x => x.id === 'bark-bored').meaning.length < 30 &&
   flow('drinking').do[0].includes('필요하면 하루 동안'));
+
+
+/* v27: 간식 DB 64종 + 다견 프로필 + 등급 접근성 */
+const allFoods = snacks.items.concat(toxic.items);
+check('v27 음식 총 64종·분류 30/16/18', allFoods.length === 64 &&
+  allFoods.filter(f => f.level === '좋은 간식').length === 30 &&
+  allFoods.filter(f => f.level === '주의').length === 16 &&
+  allFoods.filter(f => f.level === '절대 금지').length === 18);
+check('v27 음식 종류 4분류 전수·id 중복 없음', allFoods.every(f => ['과일','채소','유제품·고기','기타'].includes(f.kind)) &&
+  new Set(allFoods.map(f => f.id)).size === 64);
+check('v27 기존 24종 분류 유지', ['carrot','apple','blueberry','sweet-potato','cucumber','pumpkin','green-beans','watermelon'].every(id => snacks.items.find(f => f.id === id).level === '좋은 간식') &&
+  ['avocado','nutmeg','raw-salmon'].every(id => toxic.items.find(f => f.id === id).level === '주의') &&
+  ['chocolate','xylitol','grapes','allium','macadamia','alcohol','caffeine','cooked-bones','corn-cob','yeast-dough','moldy-food','salt','fruit-pits'].every(id => toxic.items.find(f => f.id === id).level === '절대 금지'));
+check('v27 추가 음식 전부 출처·링크·검수일', allFoods.every(f => f.source && f.sourceUrl && f.sourceUrl.startsWith('https://') && f.reviewedAt));
+check('v27 간식 분류+종류 칩 조합 필터 코드', appJs.includes('data-snack-kind') && appJs.includes('kindOk') &&
+  appJs.includes("'과일', '채소', '유제품·고기', '기타'") && appJs.includes('snackKind: state.snackKind'));
+check('v27 절대 금지 맨 아래·병원 증상 카드 유지', appJs.indexOf("show('절대 금지')") > appJs.indexOf("show('주의')") &&
+  appJs.includes('먹고 나서 병원에 가야 하는 증상'));
+const legacy = [{ id: 1, type: '건강 체크', title: 'a', body: 'b', at: '2027-01-01T00:00:00.000Z' },
+  { id: 2, type: '종합 해석', title: 'c', body: 'd', at: '2027-01-02T00:00:00.000Z' }];
+const migrated = Core.normalizeProfiles(null, legacy);
+check('v27 기존 기록 첫 프로필 마이그레이션·손실 없음', migrated.profiles.length === 1 &&
+  migrated.records.length === 2 && migrated.records.every(r => r.profileId === migrated.profiles[0].id));
+const multi = Core.normalizeProfiles({ profiles: [{ id: 'a', name: '초코' }, { id: 'b', name: '보리' }], activeId: 'b' },
+  [{ id: 3, profileId: 'b', type: '건강 체크', title: 'x', body: 'y', at: '2027-01-03T00:00:00.000Z' }, legacy[0]]);
+check('v27 다견 프로필 활성 유지·기록 분리', multi.activeId === 'b' &&
+  multi.records.filter(r => r.profileId === 'b').length === 1 &&
+  multi.records.filter(r => r.profileId === 'a').length === 1);
+check('v27 프로필 칩·추가·편집 UI 코드', indexHtml.includes('id="profileBar"') && appJs.includes('renderProfileBar') &&
+  appJs.includes('+ 추가') && appJs.includes('meongpone.profiles.v1') && appJs.includes('meongpone.records.v1'));
+check('v27 병원용·종합 해석 요약에 강아지 이름', Core.buildVetSummary(flow('cough'), Core.evaluateHealth(flow('cough'), {}), new Date(2027, 0, 3), '초코').includes('강아지: 초코') &&
+  Core.buildWhySummary({ dogName: '보리', signalLabel: '짖음', tensionLabel: '느슨해요', clues: [] }, Core.interpretWhy('bark', 'loose', {}), new Date(2027, 0, 3)).includes('강아지: 보리'));
+check('v27 등급 아이콘 4종 모양 구분', Core.GRADE_META.map(m => m.icon).join('') === '◎▦◐⚠' &&
+  Core.GRADE_META.map(m => m.grade).join('/') === '집에서 관찰/예약 상담/오늘 병원/지금 응급');
+check('v27 등급 배지·aria-live·모션 줄이기', appJs.includes('gradeBadge') && appJs.includes('recordGradeBadge') &&
+  appJs.includes('role="status" aria-live="polite"') && indexHtml.includes('prefers-reduced-motion'));
+check('v27 새 색상 없음·기존 토큰 사용', indexHtml.includes('.profile-chip.on{background:var(--brown)') &&
+  indexHtml.includes('.kind-chips .chip.on{background:var(--green)') &&
+  indexHtml.includes('.grade-badge.lv3{border-color:var(--red)') &&
+  !/#FAF5EC|#B96F24|#3B2416/.test(indexHtml));
 
 console.log(`\n${pass}/${pass + fail} 통과` + (fail ? `, ${fail} 실패` : ''));
 process.exit(fail ? 1 : 0);

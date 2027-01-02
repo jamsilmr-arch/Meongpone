@@ -7,6 +7,35 @@
   root.MeongponeCore = api;
 })(typeof self !== 'undefined' ? self : this, function () {
   const GRADES = ['집에서 관찰', '예약 상담', '오늘 병원', '지금 응급'];
+  // 등급은 색상만이 아니라 아이콘 모양+텍스트로도 구분한다.
+  const GRADE_META = [
+    { level: 0, grade: '집에서 관찰', icon: '◎' },
+    { level: 1, grade: '예약 상담', icon: '▦' },
+    { level: 2, grade: '오늘 병원', icon: '◐' },
+    { level: 3, grade: '지금 응급', icon: '⚠' },
+  ];
+  function gradeMeta(level) { return GRADE_META[level] || GRADE_META[0]; }
+
+  /* ---------- 다견 프로필 ---------- */
+  // stored: {profiles:[{id,name}], activeId} 또는 null. legacyRecords: profileId 없는 기존 기록.
+  // 기존 기록은 첫 프로필로 마이그레이션하고, 어떤 기록도 버리지 않는다.
+  function normalizeProfiles(stored, legacyRecords) {
+    let profiles = stored && Array.isArray(stored.profiles)
+      ? stored.profiles.filter(function (p) { return p && p.id && p.name; })
+          .map(function (p) { return { id: String(p.id), name: String(p.name) }; })
+      : [];
+    if (!profiles.length) profiles = [{ id: 'profile-1', name: '우리 강아지' }];
+    let activeId = stored && profiles.some(function (p) { return p.id === stored.activeId; })
+      ? stored.activeId : profiles[0].id;
+    const records = (Array.isArray(legacyRecords) ? legacyRecords : []).map(function (rec) {
+      const copy = Object.assign({}, rec);
+      if (!copy.profileId || !profiles.some(function (p) { return p.id === copy.profileId; })) {
+        copy.profileId = profiles[0].id;
+      }
+      return copy;
+    });
+    return { profiles: profiles, activeId: activeId, records: records };
+  }
 
   /* ---------- 종합 해석 ---------- */
   // signal: bark|whine|growl|howl|tail|body
@@ -422,13 +451,14 @@
     };
   }
 
-  function buildVetSummary(flow, result, date) {
+  function buildVetSummary(flow, result, date, dogName) {
     const d = date || new Date();
     const pad = function (n) { return String(n).padStart(2, '0'); };
     const stamp = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
       ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
     const lines = [
       '[멍게 건강 요약]',
+      '강아지: ' + (dogName || '우리 강아지'),
       '기록 시간: ' + stamp,
       '체크 항목: ' + flow.title,
       '안내 등급: ' + result.grade + ' (병명 진단이 아닌 병원 방문 시점 안내)',
@@ -447,6 +477,7 @@
       ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
     const lines = [
       '[멍게 종합 해석 기록]',
+      '강아지: ' + (input.dogName || '우리 강아지'),
       '기록 시간: ' + stamp,
       '신호: ' + input.signalLabel,
       '몸 상태: ' + input.tensionLabel,
@@ -474,7 +505,7 @@
     clueCount: WHY_CLUES.length + 1,
     interpretationCount: Object.keys(INTERPRETATIONS).reduce(function(n,k){ return n + INTERPRETATIONS[k].length; }, 0),
   };
-  return { GRADES: GRADES, interpretWhy: interpretWhy, historyAction: historyAction,
+  return { GRADES: GRADES, GRADE_META: GRADE_META, gradeMeta: gradeMeta, normalizeProfiles: normalizeProfiles, interpretWhy: interpretWhy, historyAction: historyAction,
     evaluateHealth: evaluateHealth, buildVetSummary: buildVetSummary, buildWhySummary: buildWhySummary,
     INTERPRETATIONS: INTERPRETATIONS, WHY_SIGNAL_GROUPS: WHY_SIGNAL_GROUPS,
     WHY_CONTEXTS: WHY_CONTEXTS, WHY_CLUES: WHY_CLUES, WHY_AVOIDANCE: WHY_AVOIDANCE, WHY_META: WHY_META };

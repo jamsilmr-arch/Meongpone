@@ -139,14 +139,32 @@ nav button.on svg{color:#B65C38}
 .record pre{margin:8px 0 0;font-size:12px;line-height:1.7;color:#5C554B;white-space:pre-wrap;font-family:inherit}
 .record-time{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px}
 .del{margin-top:11px;border:0;background:var(--surface);color:#B71C1C;border-radius:11px;padding:9px 14px;font-weight:900;font-size:12.5px;cursor:pointer}
+
+.profile-bar{position:sticky;top:calc(95px + env(safe-area-inset-top));z-index:19;background:var(--bg);border-bottom:1px solid var(--line);padding:9px 16px;display:flex;gap:7px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.profile-bar::-webkit-scrollbar{display:none}
+.profile-chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:850;cursor:pointer;white-space:nowrap}
+.profile-chip.on{background:var(--brown);border-color:var(--brown);color:#FFFFFF}
+.profile-add{flex:0 0 auto;border:1px dashed var(--sage);background:var(--surface);color:var(--green);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:850;cursor:pointer;white-space:nowrap}
+.profile-edit{flex:0 0 auto;margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:850;cursor:pointer;white-space:nowrap;padding:7px 2px}
+@media(max-width:380px){.profile-bar{top:calc(89px + env(safe-area-inset-top))}}
+.kind-chips{margin-top:-6px}
+.kind-chips .chip{padding:6px 11px;font-size:12px}
+.kind-chips .chip.on{background:var(--green);border-color:var(--green);color:#FFFFFF}
+.grade-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:950;border:2px solid var(--sage);background:#F2F4EC;color:var(--green)}
+.grade-badge.lv1{border-color:var(--caramel);background:#FAF0E6;color:#9A4A2E}
+.grade-badge.lv2{border-color:var(--orange);background:#FFF4E8;color:#BF360C}
+.grade-badge.lv3{border-color:var(--red);background:#FFF1EC;color:#B71C1C}
+.grade-legend{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header>
   <img class="mark" src="icon-512-v22.png" alt="멍게 로고" width="68" height="68">
   <div class="brand"><div class="word">멍게<span>.</span></div><div class="sub">강아지 소리·동작·건강 신호 사전</div></div>
-  <div class="ver">v26</div>
+  <div class="ver">v27</div>
 </header>
+<div class="profile-bar" id="profileBar" aria-label="강아지 프로필"></div>
 <main id="main"></main>
 <nav id="nav" aria-label="주 메뉴">
   <button data-tab="sound" class="on" aria-label="소리"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><span>소리</span></button>
@@ -155,7 +173,7 @@ nav button.on svg{color:#B65C38}
   <button data-tab="health" aria-label="건강"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.5v5.2c0 4.6 2.8 8 7 10.3 4.2-2.3 7-5.7 7-10.3V5.5L12 3Z"/><path d="M12 8v8M8 12h8"/></svg><span>건강</span></button>
   <button data-tab="snack" aria-label="간식"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 16.5 16.5 7.5"/><circle cx="5.8" cy="14.8" r="2.6"/><circle cx="9.2" cy="18.2" r="2.6"/><circle cx="14.8" cy="5.8" r="2.6"/><circle cx="18.2" cy="9.2" r="2.6"/></svg><span>간식</span></button>
 </nav>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="js/core.js"></script>
 <script src="js/app.js"></script>
 </body>

@@ -51,7 +51,7 @@
       app: 'meongpone', tab: state.tab, flowId: state.flowId, hasResult: !!state.result,
       answers: Object.assign({}, state.answers), result: state.result,
       openSound: state.openSound, why: Object.assign({}, state.why),
-      soundCat: state.soundCat, bodyCat: state.bodyCat, breedTraitCat: state.breedTraitCat, snackCat: state.snackCat, changeMarks: state.changeMarks.slice(), scrollY: window.scrollY || 0,
+      soundCat: state.soundCat, bodyCat: state.bodyCat, breedTraitCat: state.breedTraitCat, snackCat: state.snackCat, snackKind: state.snackKind, changeMarks: state.changeMarks.slice(), scrollY: window.scrollY || 0,
       depth: currentHistory ? (currentHistory.depth || 0) : 0, detail: detail || null,
     };
   }
@@ -113,6 +113,7 @@
     state.bodyCat = target.bodyCat || '전체';
     state.breedTraitCat = target.breedTraitCat || '코가 짧아요';
     state.snackCat = target.snackCat || '전체';
+    state.snackKind = target.snackKind || '전체';
     state.changeMarks = target.changeMarks || [];
     document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
     currentHistory = target;
@@ -147,22 +148,109 @@
   let DATA = { sounds: [], body: [], breedTraits: [], health: [], snacks: [], toxicFoods: [], hospitalSymptoms: [], toxicSource: '', toxicReviewedAt: '', toxicSourceUrl: null };
   const state = {
     tab: 'sound',
-    soundCat: '전체', bodyCat: '전체', breedTraitCat: '코가 짧아요', snackCat: '전체', openSound: null,
+    soundCat: '전체', bodyCat: '전체', breedTraitCat: '코가 짧아요', snackCat: '전체', snackKind: '전체', openSound: null,
     why: { signal: null, tension: null, context: 'none', sudden: false, painTouch: false, appetiteChange: false, different: false, repeated: false, avoidance: null, resourceGuard: false, environmentChange: false, senior: false },
     flowId: null, answers: {}, result: null, changeMarks: [],
   };
 
   /* ---------- 기록 (기기 내 localStorage) ---------- */
   const REC_KEY = 'meongpone.records.v1';
-  function loadRecords() {
-    try { return JSON.parse(localStorage.getItem(REC_KEY) || '[]'); } catch (e) { return []; }
+  const PROFILE_KEY = 'meongpone.profiles.v1';
+  let profileState = null;
+  function loadAllRecords() {
+    try { const v = JSON.parse(localStorage.getItem(REC_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
-  function saveRecords(list) { localStorage.setItem(REC_KEY, JSON.stringify(list)); }
+  function saveAllRecords(list) { localStorage.setItem(REC_KEY, JSON.stringify(list)); }
+  function ensureProfiles() {
+    if (profileState) return profileState;
+    let stored = null;
+    try { stored = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch (e) {}
+    const normalized = Core.normalizeProfiles(stored, loadAllRecords());
+    profileState = { profiles: normalized.profiles, activeId: normalized.activeId };
+    try {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profileState));
+      saveAllRecords(normalized.records);
+    } catch (e) {}
+    return profileState;
+  }
+  function activeProfile() {
+    const ps = ensureProfiles();
+    return ps.profiles.find(p => p.id === ps.activeId) || ps.profiles[0];
+  }
+  function activeDogName() { return activeProfile().name; }
+  function loadRecords() {
+    const id = activeProfile().id;
+    return loadAllRecords().filter(rec => rec.profileId === id);
+  }
+  function saveRecords(list) {
+    const id = activeProfile().id;
+    const others = loadAllRecords().filter(rec => rec.profileId !== id);
+    saveAllRecords(list.concat(others).sort((a, b) => String(b.at).localeCompare(String(a.at))));
+  }
   function addRecord(type, title, body) {
-    const list = loadRecords();
-    list.unshift({ id: Date.now(), type: type, title: title, body: body, at: new Date().toISOString() });
-    saveRecords(list);
-    toast('내 기록에 저장했어요');
+    const list = loadAllRecords();
+    list.unshift({ id: Date.now(), profileId: activeProfile().id, type: type, title: title, body: body, at: new Date().toISOString() });
+    saveAllRecords(list);
+    toast(activeDogName() + ' 기록에 저장했어요');
+  }
+  function renderProfileBar() {
+    const bar = document.getElementById('profileBar');
+    if (!bar) return;
+    const ps = ensureProfiles();
+    bar.innerHTML = ps.profiles.map(p =>
+      '<button class="profile-chip' + (p.id === ps.activeId ? ' on' : '') + '" data-profile="' + esc(p.id) + '" aria-pressed="' + (p.id === ps.activeId) + '">' + esc(p.name) + '</button>').join('') +
+      '<button class="profile-add" id="addProfile">+ 추가</button>' +
+      '<button class="profile-edit" id="editProfile" aria-label="현재 프로필 이름 변경·삭제">편집</button>';
+    bar.querySelectorAll('[data-profile]').forEach(b => b.onclick = () => {
+      if (ps.activeId === b.dataset.profile) return;
+      ps.activeId = b.dataset.profile;
+      try { localStorage.setItem(PROFILE_KEY, JSON.stringify(ps)); } catch (e) {}
+      state.flowId = null; state.result = null; state.answers = {}; state.changeMarks = [];
+      renderProfileBar(); RENDER[state.tab](); enhanceDetails(); window.scrollTo(0, 0);
+      toast(activeDogName() + ' 프로필로 바꿨어요');
+    });
+    document.getElementById('addProfile').onclick = () => {
+      const name = (prompt('강아지 이름을 입력해주세요') || '').trim();
+      if (!name) return;
+      const id = 'profile-' + Date.now();
+      ps.profiles.push({ id: id, name: name });
+      ps.activeId = id;
+      try { localStorage.setItem(PROFILE_KEY, JSON.stringify(ps)); } catch (e) {}
+      state.flowId = null; state.result = null; state.answers = {}; state.changeMarks = [];
+      renderProfileBar(); RENDER[state.tab](); enhanceDetails(); window.scrollTo(0, 0);
+      toast(name + ' 프로필을 만들었어요');
+    };
+    document.getElementById('editProfile').onclick = () => {
+      const cur = activeProfile();
+      const name = prompt('이름을 바꾸려면 새 이름을, 삭제하려면 비워두고 확인을 눌러주세요', cur.name);
+      if (name === null) return;
+      const trimmed = name.trim();
+      if (trimmed) {
+        cur.name = trimmed;
+        try { localStorage.setItem(PROFILE_KEY, JSON.stringify(ps)); } catch (e) {}
+        renderProfileBar(); RENDER[state.tab](); enhanceDetails();
+        toast('이름을 ' + trimmed + '(으)로 바꿨어요');
+        return;
+      }
+      const mine = loadAllRecords().filter(rec => rec.profileId === cur.id);
+      if (!confirm(cur.name + ' 프로필을 삭제할까요?' + (mine.length ? ' 저장된 기록 ' + mine.length + '건도 함께 삭제돼요.' : ''))) return;
+      saveAllRecords(loadAllRecords().filter(rec => rec.profileId !== cur.id));
+      ps.profiles = ps.profiles.filter(p => p.id !== cur.id);
+      if (!ps.profiles.length) ps.profiles = [{ id: 'profile-' + Date.now(), name: '우리 강아지' }];
+      ps.activeId = ps.profiles[0].id;
+      try { localStorage.setItem(PROFILE_KEY, JSON.stringify(ps)); } catch (e) {}
+      state.flowId = null; state.result = null; state.answers = {}; state.changeMarks = [];
+      renderProfileBar(); RENDER[state.tab](); enhanceDetails(); window.scrollTo(0, 0);
+      toast('프로필을 삭제했어요');
+    };
+  }
+  function gradeBadge(level) {
+    const m = Core.gradeMeta(level);
+    return '<span class="grade-badge lv' + m.level + '"><span aria-hidden="true">' + m.icon + '</span>' + esc(m.grade) + '</span>';
+  }
+  function recordGradeBadge(rec) {
+    const m = Core.GRADE_META.find(g => (rec.title + ' ' + rec.body).includes(g.grade));
+    return m ? ' ' + gradeBadge(m.level) : '';
   }
   function formatRecordTime(iso) {
     const d = new Date(iso);
@@ -331,7 +419,7 @@
       const clues = Core.WHY_CLUES.filter(c => w[c[0]]).map(c => c[1])
         .concat(w.avoidance ? [(Core.WHY_AVOIDANCE.find(x => x[0] === w.avoidance) || [])[1]].filter(Boolean) : []);
       addRecord('종합 해석', r.ranked[0].title,
-        Core.buildWhySummary({ signalLabel: signalLabel, tensionLabel: tensionLabel, contextLabel: contextLabel, clues: clues }, r, new Date()));
+        Core.buildWhySummary({ dogName: activeDogName(), signalLabel: signalLabel, tensionLabel: tensionLabel, contextLabel: contextLabel, clues: clues }, r, new Date()));
     };
     enhanceDetails();
   }
@@ -348,7 +436,7 @@
     if (state.flowId) return renderFlow();
     const cats = [...new Set(DATA.health.map(f => f.category))];
     let html = '<h1>건강 체크</h1><div class="desc">집에서 관찰할 수 있는 신호를 고르면, 병원 방문 시점과 다시 확인할 내용을 안내해요. 병명 진단은 하지 않아요.</div>' +
-      '<div class="emergency-strip"><b>! 먼저 응급 신호 확인</b><p>숨쉬기 힘듦 · 쓰러짐 · 경련 · 배가 부풀고 헛구역질 · 중독 의심 · 피가 멈추지 않음 · 소변이 나오지 않음<br>하나라도 있으면 체크를 멈추고 바로 동물병원에 연락하세요.</p></div>';
+      '<div class="emergency-strip"><b><span aria-hidden="true">⚠</span> 먼저 응급 신호 확인</b><p>숨쉬기 힘듦 · 쓰러짐 · 경련 · 배가 부풀고 헛구역질 · 중독 의심 · 피가 멈추지 않음 · 소변이 나오지 않음<br>하나라도 있으면 체크를 멈추고 바로 동물병원에 연락하세요.</p></div>';
     cats.forEach(cat => {
       const list = DATA.health.filter(f => f.category === cat);
       if (!list.length) return;
@@ -367,10 +455,10 @@
     const records = loadRecords();
     html += '<div class="group-title">내 기록</div>';
     if (!records.length) {
-      html += '<div class="card"><p>아직 저장된 기록이 없어요. 건강 결과나 종합 해석에서 기록 저장을 누르면 여기에 남아요. 기록은 이 기기 안에만 저장돼요.</p></div>';
+      html += '<div class="card"><p>아직 ' + esc(activeDogName()) + ' 기록이 없어요. 건강 결과나 종합 해석에서 기록 저장을 누르면 여기에 남아요. 기록은 이 기기 안에만 저장돼요.</p></div>';
     } else {
       html += records.map(rec =>
-        '<div class="card record"><span class="tag">' + esc(rec.type) + '</span>' +
+        '<div class="card record"><span class="tag">' + esc(rec.type) + '</span>' + recordGradeBadge(rec) +
         '<div class="record-time">' + esc(formatRecordTime(rec.at)) + '</div>' +
         '<h3>' + esc(rec.title) + '</h3><pre>' + esc(rec.body) + '</pre>' +
         '<button class="del" data-del="' + esc(rec.id) + '">삭제</button></div>').join('') +
@@ -390,7 +478,7 @@
       if (!state.changeMarks.length) { toast('달라진 모습을 먼저 골라주세요'); return; }
       const marks = state.changeMarks.slice();
       addRecord('평소와 달라짐', marks.join(', '),
-        '[멍게 평소와 달라짐 기록]\n기록 시간: ' + formatRecordTime(new Date().toISOString()) + '\n선택한 변화: ' + marks.join(', '));
+        '[멍게 평소와 달라짐 기록]\n강아지: ' + activeDogName() + '\n기록 시간: ' + formatRecordTime(new Date().toISOString()) + '\n선택한 변화: ' + marks.join(', '));
       state.changeMarks = [];
       renderHealth();
     };
@@ -400,7 +488,7 @@
     });
     const clearBtn = document.getElementById('clearRecords');
     if (clearBtn) clearBtn.onclick = () => {
-      if (!confirm('저장된 기록을 전부 삭제할까요?')) return;
+      if (!confirm(activeDogName() + ' 기록을 전부 삭제할까요? 다른 강아지 기록은 남습니다.')) return;
       saveRecords([]);
       renderHealth();
     };
@@ -445,12 +533,12 @@
 
   function renderResult(flow) {
     const r = state.result;
-    const summary = Core.buildVetSummary(flow, r, new Date());
-    const icons = ['✓', '◷', '!', '!'];
+    const summary = Core.buildVetSummary(flow, r, new Date(), activeDogName());
+    const meta = Core.gradeMeta(r.level);
     let html = '<button class="back" id="backFlow">← 다시 선택하기</button>' +
       '<h1>건강 결과</h1><div class="desc">' + esc(flow.title) + ' 체크 결과를 기준으로 병원 방문 시점을 안내해요.</div>' +
       '<div class="summary-chips">' + r.chosen.map(c => '<span>' + esc(c.answer) + '</span>').join('') + '</div>' +
-      '<div class="grade-card lv' + r.level + '"><div class="grade"><span class="icon">' + icons[r.level] + '</span>' + esc(r.grade) + '</div>' +
+      '<div class="grade-card lv' + r.level + '" role="status" aria-live="polite"><div class="grade"><span class="icon" aria-hidden="true">' + meta.icon + '</span>' + esc(r.grade) + '</div>' +
       '<div class="headline">' + esc(flow.title) + ' 체크 결과예요.</div><p>' + esc(r.why) + '</p></div>' +
       '<div class="section"><h3>가능한 원인</h3><div class="causes">' +
       '<div class="cause"><b>흔한 원인</b><span>' + esc(r.common.join(', ')) + '</span></div>' +
@@ -487,13 +575,18 @@
   }
   function renderSnack() {
     const cats = ['전체', '좋은 간식', '주의', '절대 금지'];
+    const kinds = ['전체', '과일', '채소', '유제품·고기', '기타'];
     if (!cats.includes(state.snackCat)) state.snackCat = '전체';
+    if (!kinds.includes(state.snackKind)) state.snackKind = '전체';
     const show = c => state.snackCat === '전체' || state.snackCat === c;
+    const kindOk = f => state.snackKind === '전체' || f.kind === state.snackKind;
     let html = '<h1>간식</h1><div class="desc">줘도 되는 간식과 절대 먹이면 안 되는 음식을 나눠서 확인하세요.</div>' +
       '<div class="notice">간식은 하루 칼로리의 일부로만, 깨끗이 씻어 소량만 주세요. 처음 주는 음식은 조금만 주고 알레르기 반응과 변 변화를 확인하세요. 양은 강아지 크기와 건강 상태에 따라 달라 이 앱에서 정확한 급여량을 정하지 않아요.</div>' +
-      '<div class="chips">' + cats.map(c => '<button class="chip' + (c === state.snackCat ? ' on' : '') + '" data-snack-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>';
+      '<div class="chips">' + cats.map(c => '<button class="chip' + (c === state.snackCat ? ' on' : '') + '" data-snack-cat="' + esc(c) + '" aria-pressed="' + (c === state.snackCat) + '">' + esc(c) + '</button>').join('') + '</div>' +
+      '<div class="chips kind-chips" aria-label="음식 종류">' + kinds.map(k => '<button class="chip' + (k === state.snackKind ? ' on' : '') + '" data-snack-kind="' + esc(k) + '" aria-pressed="' + (k === state.snackKind) + '">' + esc(k) + '</button>').join('') + '</div>';
     if (show('좋은 간식')) {
-      html += '<div class="group-title">좋은 간식</div>' + DATA.snacks.map(f =>
+      const goodList = DATA.snacks.filter(kindOk);
+      if (goodList.length) html += '<div class="group-title">좋은 간식</div>' + goodList.map(f =>
         '<div class="card"><span class="tag good">좋은 간식</span><h3>' + esc(f.name) + '</h3>' +
         '<div class="detail"><div><b>주는 방법</b> · ' + esc(f.how) + '</div>' +
         '<div><b>주의점</b> · ' + esc(f.caution) + '</div></div>' +
@@ -501,18 +594,26 @@
     }
     if (show('주의')) {
       html += '<div class="group-title">주의</div>' +
-        DATA.toxicFoods.filter(f => f.level === '주의').map(toxicCard).join('');
+        DATA.toxicFoods.filter(f => f.level === '주의' && kindOk(f)).map(toxicCard).join('');
     }
     if (show('절대 금지')) {
       html += '<div class="group-title">절대 금지</div>' +
         '<div class="notice">먹었다면 종류·양·먹은 시간·체중을 확인해 병원에 전화하세요. 안전한 양은 이 앱에서 판정하지 않아요. 구토 유도는 수의사 지시 없이 하지 마세요. 자일리톨·포도·초콜릿 등은 증상이 아직 없어도 기다리지 말고 바로 전화 상담하세요.</div>' +
-        DATA.toxicFoods.filter(f => f.level === '절대 금지').map(toxicCard).join('') +
+        DATA.toxicFoods.filter(f => f.level === '절대 금지' && kindOk(f)).map(toxicCard).join('') +
         '<div class="card"><h3>먹고 나서 병원에 가야 하는 증상</h3><p>' + DATA.hospitalSymptoms.map(esc).join(' · ') +
-        '<br>이 증상이 있으면 중독 상세 체크에서 지금 응급/오늘 병원 등급으로 연결돼요.</p>' +
+        '<br>이 증상이 있으면 중독 상세 체크에서 아래 등급으로 연결돼요.</p><div class="grade-legend">' + Core.GRADE_META.map(m => gradeBadge(m.level)).join('') + '</div>' +
         '<div class="actions"><button class="primary" data-flow="poisoning">중독 상세 체크 열기</button></div>' +
         sourceFold(DATA.toxicSource, DATA.toxicReviewedAt, DATA.toxicSourceUrl) + '</div>';
     }
+    const shownCount = (show('좋은 간식') ? DATA.snacks.filter(kindOk).length : 0) +
+      DATA.toxicFoods.filter(f => show(f.level) && kindOk(f)).length;
+    if (!shownCount) html += '<div class="empty">이 분류·종류 조합에 해당하는 음식이 없어요. 다른 칩을 골라보세요.</div>';
     main.innerHTML = html;
+    main.querySelectorAll('[data-snack-kind]').forEach(b => b.onclick = () => {
+      if (state.snackKind === b.dataset.snackKind) return;
+      state.snackKind = b.dataset.snackKind;
+      renderSnack(); pushHistory();
+    });
     main.querySelectorAll('[data-snack-cat]').forEach(b => b.onclick = () => {
       if (state.snackCat === b.dataset.snackCat) return;
       state.snackCat = b.dataset.snackCat;
@@ -548,6 +649,7 @@
       ]);
       DATA = { sounds: sounds.items, body: body.items, breedTraits: body.breedTraits, health: health.items, snacks: snacks.items,
         toxicFoods: toxic.items, hospitalSymptoms: toxic.hospitalSymptoms, toxicSource: toxic.source, toxicReviewedAt: toxic.reviewedAt, toxicSourceUrl: toxic.sourceUrl || null };
+      ensureProfiles(); renderProfileBar();
       const saved = history.state;
       if (saved && saved.app === 'meongpone') {
         applyHistory(saved);

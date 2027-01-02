@@ -1,1 +1,334 @@
-{"items":[{"caution":"큰 덩어리는 특히 소형견에게 목에 걸릴 위험이 있어요.","how":"한 입 크기로 작게 썰어 주세요. 익혀서 부드럽게 줘도 돼요.","id":"carrot","name":"당근","reviewedAt":"2026-12-31","source":"AKC, Fruits and Vegetables Dogs Can or Can't Eat; ASPCA","sourceUrl":null},{"caution":"당분이 있어 자주·많이 주지 않는 편이 좋아요.","how":"씨와 심을 완전히 제거하고 과육만 작게 썰어 주세요.","id":"apple","name":"사과","reviewedAt":"2026-12-31","source":"AKC, Fruits and Vegetables Dogs Can or Can't Eat","sourceUrl":null},{"caution":"당분이 있어 양을 적게 유지하세요.","how":"그대로 주되, 아주 작은 강아지는 반으로 잘라 주세요.","id":"blueberry","name":"블루베리","reviewedAt":"2026-12-31","source":"AKC, Fruits and Vegetables Dogs Can or Can't Eat","sourceUrl":null},{"caution":"생고구마와 버터·설탕·양념이 든 것은 주지 마세요. 탄수화물이 많아 양을 적게 유지하세요.","how":"껍질을 벗기고 완전히 익혀 양념 없이 주세요.","id":"sweet-potato","name":"삶은 고구마","reviewedAt":"2026-12-31","source":"AKC, Fruits and Vegetables Dogs Can or Can't Eat","sourceUrl":null},{"caution":"수분이 많아 많이 먹으면 변이 묽어질 수 있어요. 절인 것은 주지 마세요.","how":"얇게 썰거나 작게 잘라 주세요.","id":"cucumber","name":"오이","reviewedAt":"2026-12-31","source":"AKC, Fruits and Vegetables Dogs Can or Can't Eat","sourceUrl":null},{"caution":"설탕·향신료가 든 호박 제품은 주지 마세요.","how":"씨와 껍질을 제거하고 익혀 양념 없이 주세요.","id":"pumpkin","name":"삶은 호박","reviewedAt":"2026-12-31","source":"AKC, Fruits and Vegetables Dogs Can or Can't Eat; ASPCA","sourceUrl":null},{"caution":"소금·버터·마늘 양념과 소금 든 통조림은 피하세요.","how":"작게 자른 뒤 생으로나 살짝 익혀 양념 없이 주세요.","id":"green-beans","name":"그린빈","reviewedAt":"2026-12-31","source":"AKC, Fruits and Vegetables Dogs Can or Can't Eat","sourceUrl":null},{"caution":"씨와 껍질은 장을 막거나 위장 장애를 일으킬 수 있어요. 당분과 수분이 많아 양을 적게 유지하세요.","how":"씨와 껍질을 완전히 제거하고 과육만 작게 썰어 주세요.","id":"watermelon","name":"수박","reviewedAt":"2026-12-31","source":"AKC, Fruits and Vegetables Dogs Can or Can't Eat","sourceUrl":null}]}
+{
+ "items": [
+  {
+   "caution": "큰 덩어리는 특히 소형견에게 목에 걸릴 위험이 있어요.",
+   "how": "한 입 크기로 작게 썰어 주세요. 익혀서 부드럽게 줘도 돼요.",
+   "id": "carrot",
+   "name": "당근",
+   "reviewedAt": "2026-12-31",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat; ASPCA",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "kind": "채소",
+   "level": "좋은 간식"
+  },
+  {
+   "caution": "당분이 있어 자주·많이 주지 않는 편이 좋아요.",
+   "how": "씨와 심을 완전히 제거하고 과육만 작게 썰어 주세요.",
+   "id": "apple",
+   "name": "사과",
+   "reviewedAt": "2026-12-31",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "kind": "과일",
+   "level": "좋은 간식"
+  },
+  {
+   "caution": "당분이 있어 양을 적게 유지하세요.",
+   "how": "그대로 주되, 아주 작은 강아지는 반으로 잘라 주세요.",
+   "id": "blueberry",
+   "name": "블루베리",
+   "reviewedAt": "2026-12-31",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "kind": "과일",
+   "level": "좋은 간식"
+  },
+  {
+   "caution": "생고구마와 버터·설탕·양념이 든 것은 주지 마세요. 탄수화물이 많아 양을 적게 유지하세요.",
+   "how": "껍질을 벗기고 완전히 익혀 양념 없이 주세요.",
+   "id": "sweet-potato",
+   "name": "삶은 고구마",
+   "reviewedAt": "2026-12-31",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "kind": "채소",
+   "level": "좋은 간식"
+  },
+  {
+   "caution": "수분이 많아 많이 먹으면 변이 묽어질 수 있어요. 절인 것은 주지 마세요.",
+   "how": "얇게 썰거나 작게 잘라 주세요.",
+   "id": "cucumber",
+   "name": "오이",
+   "reviewedAt": "2026-12-31",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "kind": "채소",
+   "level": "좋은 간식"
+  },
+  {
+   "caution": "설탕·향신료가 든 호박 제품은 주지 마세요.",
+   "how": "씨와 껍질을 제거하고 익혀 양념 없이 주세요.",
+   "id": "pumpkin",
+   "name": "삶은 호박",
+   "reviewedAt": "2026-12-31",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat; ASPCA",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "kind": "채소",
+   "level": "좋은 간식"
+  },
+  {
+   "caution": "소금·버터·마늘 양념과 소금 든 통조림은 피하세요.",
+   "how": "작게 자른 뒤 생으로나 살짝 익혀 양념 없이 주세요.",
+   "id": "green-beans",
+   "name": "그린빈",
+   "reviewedAt": "2026-12-31",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "kind": "채소",
+   "level": "좋은 간식"
+  },
+  {
+   "caution": "씨와 껍질은 장을 막거나 위장 장애를 일으킬 수 있어요. 당분과 수분이 많아 양을 적게 유지하세요.",
+   "how": "씨와 껍질을 완전히 제거하고 과육만 작게 썰어 주세요.",
+   "id": "watermelon",
+   "name": "수박",
+   "reviewedAt": "2026-12-31",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "kind": "과일",
+   "level": "좋은 간식"
+  },
+  {
+   "id": "banana",
+   "name": "바나나",
+   "kind": "과일",
+   "level": "좋은 간식",
+   "how": "껍질을 벗기고 작게 잘라 소량만 주세요.",
+   "caution": "당분이 높아 주식이 아닌 간식으로만 주세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "strawberry",
+   "name": "딸기",
+   "kind": "과일",
+   "level": "좋은 간식",
+   "how": "씻어서 꼭지를 제거하고 작게 잘라 주세요.",
+   "caution": "당분이 있어 소량만 주세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "mango",
+   "name": "망고",
+   "kind": "과일",
+   "level": "좋은 간식",
+   "how": "껍질과 단단한 씨를 제거하고 과육만 작게 잘라 주세요.",
+   "caution": "씨는 목에 걸릴 수 있어 반드시 제거하세요. 당분이 높습니다.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "pineapple",
+   "name": "파인애플",
+   "kind": "과일",
+   "level": "좋은 간식",
+   "how": "껍질과 윗부분을 제거하고 과육만 작게 잘라 주세요.",
+   "caution": "시럽에 담긴 통조림은 주지 마세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "peach",
+   "name": "복숭아",
+   "kind": "과일",
+   "level": "좋은 간식",
+   "how": "씨를 완전히 제거하고 과육만 작게 잘라 주세요.",
+   "caution": "씨에는 위험 성분이 있고 목·장을 막을 수 있어요. 통조림은 피하세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "pear",
+   "name": "배",
+   "kind": "과일",
+   "level": "좋은 간식",
+   "how": "씨와 심을 제거하고 한 입 크기로 잘라 주세요.",
+   "caution": "씨를 제거하세요. 시럽 통조림은 피하세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "cantaloupe",
+   "name": "멜론(칸탈루프)",
+   "kind": "과일",
+   "level": "좋은 간식",
+   "how": "껍질과 씨를 제거하고 과육만 작게 잘라 주세요.",
+   "caution": "당분이 높아 과체중·당뇨가 있으면 특히 적게 주세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "cranberry",
+   "name": "크랜베리",
+   "kind": "과일",
+   "level": "좋은 간식",
+   "how": "무가당 생것이나 냉동으로 소량만 주세요.",
+   "caution": "많이 먹으면 배탈이 날 수 있고, 가당 건크랜베리는 피하세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "raspberry",
+   "name": "라즈베리",
+   "kind": "과일",
+   "level": "좋은 간식",
+   "how": "씻어서 소량만 주세요.",
+   "caution": "자연 유래 자일리톨이 소량 들어 있어 많이 주지 마세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "orange",
+   "name": "오렌지",
+   "kind": "과일",
+   "level": "좋은 간식",
+   "how": "껍질과 씨를 제거하고 과육만 소량 주세요.",
+   "caution": "껍질 오일은 소화에 부담이 될 수 있어요. 신맛을 싫어하는 개도 많습니다.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "celery",
+   "name": "셀러리",
+   "kind": "채소",
+   "level": "좋은 간식",
+   "how": "씻어서 한 입 크기로 잘라 주세요.",
+   "caution": "큰 덩어리는 목에 걸릴 수 있어 작게 자르세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "peas",
+   "name": "완두콩",
+   "kind": "채소",
+   "level": "좋은 간식",
+   "how": "생것이나 냉동 완두를 소량 주세요.",
+   "caution": "소금이 든 통조림은 피하세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "zucchini",
+   "name": "애호박",
+   "kind": "채소",
+   "level": "좋은 간식",
+   "how": "씻어서 작게 잘라 생으로나 익혀 양념 없이 주세요.",
+   "caution": "양념·기름에 볶은 것은 주지 마세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "bell-pepper",
+   "name": "파프리카",
+   "kind": "채소",
+   "level": "좋은 간식",
+   "how": "꼭지와 씨를 제거하고 얇게 썰어 주세요.",
+   "caution": "매운 고추는 주지 마세요. 파프리카만 해당합니다.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "lettuce",
+   "name": "상추",
+   "kind": "채소",
+   "level": "좋은 간식",
+   "how": "깨끗이 씻어 작게 찢어 소량 주세요.",
+   "caution": "드레싱이 묻은 샐러드는 주지 마세요. 많이 먹으면 변이 묽어질 수 있어요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "egg",
+   "name": "삶은 달걀",
+   "kind": "유제품·고기",
+   "level": "좋은 간식",
+   "how": "완전히 익혀 소금·버터·양념 없이 주세요.",
+   "caution": "생달걀은 주지 마세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "cooked-salmon",
+   "name": "익힌 연어",
+   "kind": "유제품·고기",
+   "level": "좋은 간식",
+   "how": "완전히 익히고 뼈를 제거해 양념 없이 주세요.",
+   "caution": "생연어·훈제 연어는 주지 마세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "turkey",
+   "name": "익힌 칠면조",
+   "kind": "유제품·고기",
+   "level": "좋은 간식",
+   "how": "껍질·지방·뼈를 제거하고 익힌 살코기만 주세요.",
+   "caution": "익힌 뼈는 절대 주지 마세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "shrimp",
+   "name": "익힌 새우",
+   "kind": "유제품·고기",
+   "level": "좋은 간식",
+   "how": "껍질·머리·꼬리를 제거하고 완전히 익혀 주세요.",
+   "caution": "튀긴 새우나 양념 새우는 주지 마세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "quinoa",
+   "name": "퀴노아",
+   "kind": "기타",
+   "level": "좋은 간식",
+   "how": "소금·양념 없이 익혀 소량 주세요.",
+   "caution": "양파·건포도 등 위험 재료와 함께 조리한 것은 주지 마세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "corn-kernels",
+   "name": "옥수수 알갱이",
+   "kind": "채소",
+   "level": "좋은 간식",
+   "how": "버터·소금·양념 없이 알갱이만 주세요.",
+   "caution": "옥수수 속대는 장을 막을 수 있어 절대 주지 마세요.",
+   "source": "AKC, Fruits and Vegetables Dogs Can or Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/fruits-vegetables-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  },
+  {
+   "id": "yogurt",
+   "name": "무가당 요거트",
+   "kind": "유제품·고기",
+   "level": "좋은 간식",
+   "how": "설탕·감미료가 없는 플레인 요거트를 소량 주세요.",
+   "caution": "자일리톨 등 감미료가 든 제품은 절대 주지 마세요. 유제품을 소화 못 하는 개도 있어요.",
+   "source": "AKC, People Foods Dogs Can and Can't Eat",
+   "sourceUrl": "https://www.akc.org/expert-advice/nutrition/human-foods-dogs-can-and-cant-eat/",
+   "reviewedAt": "2027-01-03"
+  }
+ ]
+}
